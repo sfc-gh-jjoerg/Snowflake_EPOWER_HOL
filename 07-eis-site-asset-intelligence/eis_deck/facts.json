@@ -1,0 +1,24 @@
+{
+  "facts": [
+    {
+      "id": "F1",
+      "claim": "Cortex AI Functions such as AI_EXTRACT and AI_PARSE_DOCUMENT run inside the Snowflake service perimeter; functions not marked preview are generally available.",
+      "title": "Snowflake Cortex AI Functions",
+      "url": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql",
+      "retrieved": "2026-11-19",
+      "visibility": "public",
+      "maturity": "GA",
+      "source_type": "docs"
+    },
+    {
+      "id": "F2",
+      "claim": "AI_PARSE_DOCUMENT OCR mode is generally available and extracts text from PDF, DOCX and PPTX files, including German documents.",
+      "title": "Cortex AI PARSE_DOCUMENT OCR (General availability)",
+      "url": "https://docs.snowflake.com/en/release-notes/2025/other/2025-03-06-ocr-mode-parse-document",
+      "retrieved": "2026-11-19",
+      "visibility": "public",
+      "maturity": "GA",
+      "source_type": "release_notes"
+    }
+  ]
+}

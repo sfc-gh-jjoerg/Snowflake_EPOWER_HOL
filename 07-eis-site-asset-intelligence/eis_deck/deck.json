@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "title": "Energy Assets, Intelligently Operated",
+    "filename_title": "Energy Assets, Intelligently Operated",
+    "slug": "eis_deck",
+    "theme": "plain",
+    "plain_style": "editorial",
+    "audience": "customer",
+    "mode": "input",
+    "inputs": ["README-module7.md", "demo_flow_module7.md", "eis_handout_de.md", "eis_setup.ipynb"],
+    "presenter": "Jochen Joerg",
+    "contact": "jochen.joerg@snowflake.com",
+    "date": "November 2026",
+    "intent": "Customer deck for an energy infrastructure operator: business case, use cases, high level solution, value and a Proof of Value proposal",
+    "speaker_notes": true,
+    "allow_hyphens": ["Hamburg-Nord", "Hamburg-Altona", "F-217", "CHP-2", "go/no"]
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": ["Energy Assets,", "Intelligently Operated"],
+      "focus": [1],
+      "subtitle": "Detect guarantee risks earlier, repair faster, lower energy costs",
+      "notes": {
+        "key_message": "One platform turns scattered operating data, contracts and market prices into answers in euro.",
+        "talk_track": [
+          "Introduce yourself and the goal of the session: a business case, a short live demo and a concrete next step.",
+          "The scenario uses EPOWER Infrastructure Solutions, a fictional German operator of energy centres.",
+          "Ask both the operations lead and the architect what they want to take away from the session."
+        ],
+        "minutes": 1,
+        "transition": "Start with how this business earns and loses money."
+      }
+    },
+    {
+      "id": "scene",
+      "layout": "grid",
+      "eyebrow": "Set the scene",
+      "title": "Guaranteed Energy, Leaking Margin",
+      "items": [
+        {"icon": "building-2", "title": "The business", "body": "EIS builds and operates energy centres at hospitals, industrial parks and district heat networks on 10 to 20 year contracts."},
+        {"icon": "shield-alert", "title": "The promise", "body": "Contracts guarantee availability and efficiency per quarter; every missed percentage point triggers a penalty."},
+        {"icon": "file-search", "title": "The workflow today", "body": "Faults are reset and restarted, clauses sit in PDFs, and a missed guarantee shows up in the quarterly report."},
+        {"icon": "zap", "title": "The unused lever", "body": "Power prices change every hour, yet heat pumps run whenever heat is needed, at any price."},
+        {"icon": "clipboard-check", "title": "To validate in discovery", "body": "Sites and assets in scope, yearly penalty exposure, storage headroom, data sources and who acts on a recommendation.", "highlight": true}
+      ],
+      "notes": {
+        "key_message": "The margin is lost in three places: penalties, downtime and expensive power.",
+        "talk_track": [
+          "Customer: a B2B energy services provider. Economic buyer: Head of Operations or COO. Technical owner: enterprise architect.",
+          "Walk through today's workflow: a fault, a reset, no link to the efficiency trend, the guarantee clause in a PDF, the penalty at quarter end.",
+          "Use the discovery box to ask questions now: how many sites, what penalty exposure per year, which OT historian and SCADA systems, who owns contract data."
+        ],
+        "minutes": 4,
+        "transition": "Three business questions follow from this, and the demo answers them.",
+        "questions": [
+          {"q": "Is this realistic for our business?", "a": "The scenario is fictional, the structure of contracts, guarantees and penalties mirrors common energy contracting in Germany. Discovery validates the numbers."}
+        ]
+      }
+    },
+    {
+      "id": "usecases",
+      "layout": "three_col",
+      "eyebrow": "Use cases in the demo",
+      "title": "Three Questions, Answered in Euro",
+      "columns": [
+        {"icon": "triangle-alert", "heading": "Guarantee risk", "body": "**Before:** the breach appears in the quarterly report.\n\n**After:** risk per contract in euro, weeks before quarter end."},
+        {"icon": "wrench", "heading": "Root cause and fix", "body": "**Before:** repeated trips are reset, the manual is a PDF somewhere.\n\n**After:** trend, fault history and the OEM procedure in one answer."},
+        {"icon": "battery-charging", "heading": "EIS Flex", "body": "**Before:** heat pumps buy power at any price.\n\n**After:** the same heat in the cheapest hours, storage bridges the rest."}
+      ],
+      "accent_leads": true,
+      "caption": "Live demo follows: one agent, questions in plain German or English.",
+      "notes": {
+        "key_message": "Each use case moves a decision from after the fact to before the fact.",
+        "talk_track": [
+          "Guarantee risk: ask which contracts are at risk; the agent names Klinikum Hamburg-Nord, CHP-2 below the guaranteed availability, with the penalty in euro.",
+          "Root cause: ask why CHP-2 is below target; the agent combines the efficiency trend, repeated fault F-217 and the open work order with the cleaning procedure from the manual.",
+          "EIS Flex: ask how much Flex saved and what is missed on sites not enrolled; then ask for the schedule for tomorrow.",
+          "For the buyer: penalties avoided, faster repair, lower energy costs. For the architect: one semantic layer plus document search behind one agent."
+        ],
+        "minutes": 3,
+        "transition": "Switch to the live demo, then come back to what else this foundation enables."
+      }
+    },
+    {
+      "id": "beyond",
+      "layout": "grid",
+      "eyebrow": "Possible use cases",
+      "title": "Beyond the Demo",
+      "items": [
+        {"icon": "activity", "title": "Predictive maintenance", "body": "Forecast failures from telemetry trends and plan service visits before a guarantee is at risk."},
+        {"icon": "leaf", "title": "CO2 and ESG reporting", "body": "Report emissions per site and customer from the same operating data, ready for audits."},
+        {"icon": "users", "title": "Customer portal", "body": "Share availability, savings and reports directly with customers through governed data sharing."},
+        {"icon": "calculator", "title": "Contract pricing", "body": "Price new bids from real performance of comparable sites instead of rules of thumb."},
+        {"icon": "package", "title": "Spare part planning", "body": "Stock critical parts based on fault frequency across the fleet and OEM recommendations."},
+        {"icon": "chart-bar", "title": "Portfolio benchmarking", "body": "Compare sites, assets and OEMs on availability, efficiency and cost per MWh."}
+      ],
+      "notes": {
+        "key_message": "The same data foundation carries the next use cases at low extra cost.",
+        "talk_track": [
+          "Ask which of these six matters most to the customer; it can become a second Proof of Value track.",
+          "Customer portal and data sharing are strong retention arguments for long contracts.",
+          "For the architect: every use case reuses the same governed tables and semantic layer."
+        ],
+        "minutes": 2,
+        "transition": "How does this look as a solution, at a high level?"
+      }
+    },
+    {
+      "id": "solution",
+      "layout": "process",
+      "eyebrow": "Solution at a glance",
+      "title": "One Platform From Data to Decision",
+      "steps": [
+        {"icon": "plug", "title": "Connect", "body": "Telemetry, maintenance, contracts, OEM manuals and day ahead power prices in one governed place."},
+        {"icon": "brain", "title": "Understand", "body": "AI reads contracts and manuals; business metrics define availability, penalty and Flex margin once."},
+        {"icon": "message-square", "title": "Ask", "body": "One agent answers in plain language, cites documents and shows the SQL behind each number."},
+        {"icon": "circle-check", "title": "Act", "body": "Recommendations for maintenance and schedules; real time control stays with the local SCADA and EMS."}
+      ],
+      "caption": "In the demo: real EPEX day ahead prices; sites, assets, telemetry and contracts are simulated.",
+      "claims": ["F1", "F2"],
+      "notes": {
+        "key_message": "Four steps, one platform, with control of the plants staying on site.",
+        "talk_track": [
+          "Connect: in the demo, data is generated in one schema; in production it arrives via connectors, streaming or historian exports.",
+          "Understand: AI_PARSE_DOCUMENT and AI_EXTRACT read contracts and manuals; Cortex Search indexes them; a semantic view defines the business metrics.",
+          "Ask: a Cortex Agent combines the semantic view, document search and charts, available in Snowflake Intelligence.",
+          "Guardrails: role based access, answers grounded in defined metrics, cited documents, SQL visible. Trade off: the Flex schedule is rule based for explainability and can be extended to optimisation later."
+        ],
+        "minutes": 3,
+        "transition": "Why build this on Snowflake?",
+        "questions": [
+          {"q": "Does this replace our EMS or SCADA?", "a": "No. Snowflake is the data, analytics and recommendation layer. Real time control stays on site."},
+          {"q": "How reliable are the AI answers?", "a": "The agent works on defined metrics in a semantic view, cites documents and shows the SQL it ran."}
+        ]
+      }
+    },
+    {
+      "id": "why_snowflake",
+      "layout": "three_col",
+      "eyebrow": "Why Snowflake",
+      "title": "Why Snowflake for EIS",
+      "columns": [
+        {"icon": "layers", "heading": "All data, one governance", "body": "Operating data, contracts, manuals and market prices live together under one set of roles and policies."},
+        {"icon": "sparkles", "heading": "AI where the data lives", "body": "AI functions, search and agents run inside the Snowflake perimeter, so data does not move to a separate AI stack."},
+        {"icon": "gauge", "heading": "Start small, scale by use", "body": "Consumption pricing and a managed service: a Proof of Value starts in weeks, without infrastructure to run."}
+      ],
+      "claims": ["F1"],
+      "notes": {
+        "key_message": "The differentiator is the combination: structured, unstructured and market data with AI in one governed platform.",
+        "talk_track": [
+          "For the buyer: fast start, pay for what is used, one platform instead of several tools.",
+          "For the architect: one security model, no data copies to an external AI service, open formats possible with Iceberg tables.",
+          "Objection, data lake on a hyperscaler: the question is how many services must be integrated and governed to get the same answer.",
+          "Objection, lock in: data stays queryable in standard SQL and can be stored in open table formats."
+        ],
+        "minutes": 2,
+        "transition": "What is this worth?",
+        "questions": [
+          {"q": "How does this compare to a hyperscaler AI stack?", "a": "Similar building blocks exist, but they are separate services. Here data, governance, search and agents share one platform and one access model."},
+          {"q": "What does it cost?", "a": "Consumption based. The Proof of Value gives a measured cost per site and month."}
+        ]
+      }
+    },
+    {
+      "id": "value",
+      "layout": "stats",
+      "eyebrow": "Value",
+      "title": "What It Is Worth",
+      "subtitle": "Example values from the demo run; discovery replaces them with your figures.",
+      "columns": [
+        {"icon": "shield-check", "stat": "€135k", "heading": "Penalty risk, one contract", "body": "Klinikum Hamburg-Nord at 94 percent against a 97 percent guarantee, about €45k per missed point and quarter."},
+        {"icon": "trending-down", "stat": "€6.4M", "heading": "Flex savings per year", "body": "Realised on enrolled sites: same heat, heat pump power bought in the cheapest hours."},
+        {"icon": "map-pin", "stat": "€1.5M", "heading": "Missed per year", "body": "Potential on sites with heat pump and storage that are not enrolled yet: the rollout case."}
+      ],
+      "notes": {
+        "key_message": "Value comes from avoided penalties, avoided downtime and cheaper power, each traceable to an assumption.",
+        "talk_track": [
+          "All figures are example values from the demo run with real day ahead prices; they change daily.",
+          "Penalty: missed points times penalty per point, from the contract clause.",
+          "Flex: normal power cost minus Flex power cost of the heat pumps, at equal heat.",
+          "Link to executive priorities: margin protection, decarbonisation of heat and customer retention on long contracts.",
+          "Ask: what would one avoided penalty or one week less downtime be worth in your portfolio?"
+        ],
+        "minutes": 3,
+        "transition": "How to prove this on your own sites."
+      }
+    },
+    {
+      "id": "pov",
+      "layout": "process",
+      "eyebrow": "Next step",
+      "title": "A Proof of Value on Real Sites",
+      "steps": [
+        {"icon": "target", "title": "Scope", "body": "Week 1: pick 3 to 5 sites, agree success measures and data access."},
+        {"icon": "database", "title": "Connect", "body": "Weeks 2 to 3: load telemetry, work orders, contracts and manuals for these sites."},
+        {"icon": "bot", "title": "Prove", "body": "Weeks 4 to 6: run the three use cases with the operations team and field service."},
+        {"icon": "flag", "title": "Decide", "body": "Weeks 7 to 8: review measured results and decide go or no go for rollout."}
+      ],
+      "caption": "Success measures: risk flagged weeks before quarter end, time to root cause, Flex margin per site.",
+      "notes": {
+        "key_message": "Six to eight weeks on real sites, measured against agreed success criteria, ending in a clear decision.",
+        "talk_track": [
+          "Decision sought today: an executive sponsor, 3 to 5 candidate sites and access to their data.",
+          "Adoption: involve the operations lead and two field technicians from week 1; they ask the questions.",
+          "Success measures are agreed upfront, so the go or no go is objective."
+        ],
+        "minutes": 3,
+        "transition": "Summary."
+      }
+    },
+    {
+      "id": "thanks",
+      "layout": "thank_you",
+      "contact": "jochen.joerg@snowflake.com",
+      "points": [
+        {"icon": "triangle-alert", "title": "See risk early", "body": "Guarantee risk in euro, weeks before quarter end."},
+        {"icon": "wrench", "title": "Fix faster", "body": "Root cause and OEM procedure in one answer."},
+        {"icon": "battery-charging", "title": "Cut energy cost", "body": "Same heat, bought in the cheapest hours."}
+      ],
+      "notes": {
+        "key_message": "Agree the sponsor, the sites and the data access for the Proof of Value.",
+        "talk_track": [
+          "Repeat the three takeaways.",
+          "Propose a date for the scoping session."
+        ],
+        "minutes": 1
+      }
+    }
+  ]
+}

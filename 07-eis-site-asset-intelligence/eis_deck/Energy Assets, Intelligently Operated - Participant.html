@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en" class="no-js theme-plain">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="snowflake-source" content="cortex-agent-authored">
+<meta name="color-scheme" content="dark">
+<meta name="generator" content="snowflake-html-slides 1.0.0">
+<meta name="deck-edition" content="participant">
+<meta name="deck-theme" content="plain">
+<title>Energy Assets, Intelligently Operated</title>
+<script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");</script>
+<script type="application/json" id="snowflake-report-metadata">{"generated":"2026-11-19","intent":"Customer deck for an energy infrastructure operator: business case, use cases, high level solution, value and a Proof of Value proposal","edition":"participant","audience":"customer","dataSources":[{"type":"web","url":"https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql","retrieved":"2026-11-19"},{"type":"web","url":"https://docs.snowflake.com/en/release-notes/2025/other/2025-03-06-ocr-mode-parse-document","retrieved":"2026-11-19"},{"type":"file","name":"README-module7.md"},{"type":"file","name":"demo_flow_module7.md"},{"type":"file","name":"eis_handout_de.md"},{"type":"file","name":"eis_setup.ipynb"}],"sections":[{"id":"slide-1","title":"Energy Assets, Intelligently Operated","layout":"cover","dataSources":[]},{"id":"slide-2","title":"Guaranteed Energy, Leaking Margin","layout":"grid","dataSources":[]},{"id":"slide-3","title":"Three Questions, Answered in Euro","layout":"three_col","dataSources":[]},{"id":"slide-4","title":"Beyond the Demo","layout":"grid","dataSources":[]},{"id":"slide-5","title":"One Platform From Data to Decision","layout":"process","dataSources":[{"type":"web","url":"https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql"},{"type":"web","url":"https://docs.snowflake.com/en/release-notes/2025/other/2025-03-06-ocr-mode-parse-document"}]},{"id":"slide-6","title":"Why Snowflake for EIS","layout":"three_col","dataSources":[{"type":"web","url":"https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql"}]},{"id":"slide-7","title":"What It Is Worth","layout":"stats","dataSources":[]},{"id":"slide-8","title":"A Proof of Value on Real Sites","layout":"process","dataSources":[]},{"id":"slide-9","title":"Thank You!","layout":"thank_you","dataSources":[]}],"producerNotes":"Built by the snowflake-html-slides skill from deck.json and facts.json. Edit deck.json (or use edit_deck.py) and rerun build_deck.py to refresh."}</script>
+<script type="application/json" id="deck-order-manifest">{"version":1,"token":"9bdf94a19757dde1aa8e8cceb534739e0b6fbac3580c35892f171b5f265034d7","order":["cover","scene","usecases","beyond","solution","why_snowflake","value","pov","thanks"],"participant":"Energy Assets, Intelligently Operated - Participant.html","presenter":"Energy Assets, Intelligently Operated - Presenter.html","integrity":"5b4a6dadc1e27b2a967e0fbffc9abc48ef8c6f9c1e7a0304f4a2186fe52c6909"}</script>
+<style>/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-gradient-position:initial;--tw-gradient-from:#0000;--tw-gradient-via:#0000;--tw-gradient-to:#0000;--tw-gradient-stops:initial;--tw-gradient-via-stops:initial;--tw-gradient-from-position:0%;--tw-gradient-via-position:50%;--tw-gradient-to-position:100%;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial}}}@layer theme{:root,:host{--font-sans:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;--font-mono:ui-monospace, Menlo, Consolas, "Courier New", monospace;--color-amber-300:#ff9f36;--color-amber-400:#ff9f36;--color-emerald-200:#71d3dc;--color-emerald-300:#29b5e8;--color-emerald-400:#29b5e8;--color-emerald-500:#29b5e8;--color-teal-300:#71d3dc;--color-teal-400:#71d3dc;--color-sky-300:#71d3dc;--color-sky-400:#29b5e8;--color-sky-500:#29b5e8;--color-indigo-300:#29b5e8;--color-indigo-400:#29b5e8;--color-indigo-600:#1b4a66;--color-indigo-950:#0d2b3f;--color-violet-300:#71d3dc;--color-violet-400:#71d3dc;--color-slate-100:#f5f5f5;--color-slate-200:#efefef;--color-slate-300:#ddd;--color-slate-400:#c8c8c8;--color-slate-900:#0d2b3f;--color-slate-950:#071b29;--color-white:#fff;--spacing:calc(100cqw / 1920);--font-weight-semibold:600;--font-weight-bold:700;--font-weight-extrabold:800;--tracking-tight:-.025em;--blur-sm:8px;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--font-arial:Arial, "Helvetica Neue", Helvetica, sans-serif;--text-p-display:calc(var(--spacing) * 150);--text-p-display--line-height:.98;--text-p-stat:calc(var(--spacing) * 104);--text-p-stat--line-height:1;--text-p-title:calc(var(--spacing) * 68);--text-p-title--line-height:1.1;--text-p-lead:calc(var(--spacing) * 40);--text-p-lead--line-height:1.35;--text-p-h3:calc(var(--spacing) * 35);--text-p-h3--line-height:1.2;--text-p-body:calc(var(--spacing) * 29);--text-p-body--line-height:1.5;--text-p-small:calc(var(--spacing) * 25);--text-p-small--line-height:1.45;--text-p-eyebrow:calc(var(--spacing) * 23);--text-p-eyebrow--line-height:1.2}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}.theme-sf{color:#262626;font-family:var(--font-arial);background:#fff}.theme-sf .canvas{position:absolute;inset:0}.theme-sf p{margin:0 0 calc(var(--spacing) * 26)}.theme-sf p:last-child{margin-bottom:0}.theme-sf ul{margin:0 0 calc(var(--spacing) * 26);padding:0;list-style:none}.theme-sf li{margin-bottom:calc(var(--spacing) * 18);padding-left:1.05em;position:relative}.theme-sf li:before{content:"";background:#29b5e8;border-radius:50%;width:.32em;height:.32em;position:absolute;top:.5em;left:.1em}.theme-sf li li{margin-top:calc(var(--spacing) * 12)}.theme-sf li li:before{background:0 0;border:1px solid #29b5e8}.theme-sf a{color:inherit;text-decoration:underline}.theme-sf strong{font-weight:700}.theme-sf .on-dark li:before{background:#29b5e8}.theme-sf .icon svg,.theme-sf .mark svg,.theme-sf .logo svg,.theme-sf .vec svg{width:100%;height:100%;display:block}html{color-scheme:dark}body{font-family:var(--font-sans);color:#f5f5f5;-webkit-font-smoothing:antialiased;background:#071b29;margin:0}.deck{padding:24px 0}.slide{aspect-ratio:16/9;border-radius:12px;width:min(100% - 32px,1600px);margin:0 auto 32px;position:relative;overflow:hidden;box-shadow:0 10px 40px #00000073;container-type:inline-size}.theme-plain{color:#f5f5f5;font-family:var(--font-sans);background:#071b29}.canvas{position:absolute;inset:0}.theme-plain h1,.theme-plain h2,.theme-plain h3,.theme-plain h4{margin:0}.theme-plain .rich p{margin:0 0 .6em}.theme-plain .rich p:last-child{margin-bottom:0}.theme-plain .rich ul,.theme-plain .rich ol{margin:0 0 .6em;padding:0;list-style:none}.theme-plain .rich li{margin-bottom:.45em;padding-left:1.15em;position:relative}.theme-plain .rich ul>li:before{content:"";background:linear-gradient(135deg,#71d3dc,#71d3dc);border-radius:50%;width:.38em;height:.38em;position:absolute;top:.58em;left:.15em}.theme-plain .rich ol{counter-reset:step}.theme-plain .rich ol>li{counter-increment:step;padding-left:1.6em}.theme-plain .rich ol>li:before{content:counter(step);color:#71d3dc;background:#29b5e82e;border-radius:50%;justify-content:center;align-items:center;width:1.2em;height:1.2em;font-size:.8em;font-weight:700;display:flex;position:absolute;top:.05em;left:0}.theme-plain .rich li li{margin-top:.35em}.theme-plain .rich li li:before{background:0 0;border:1.5px solid #71d3dc}.theme-plain .rich h3{color:#fff;margin:0 0 .4em;font-weight:700}.theme-plain .rich strong{color:#fff;font-weight:650}.theme-plain .rich a,.theme-plain a{color:#71d3dc;text-underline-offset:.15em;text-decoration:underline}.theme-plain .rich code{font-family:var(--font-mono);color:#71d3dc;background:#ffffff1a;border-radius:.3em;padding:.08em .36em;font-size:.88em}.theme-plain .icon svg{width:100%;height:100%;display:block}html.no-js body{background:#071b29}}@layer components{html.js,html.js body{background:var(--ui-stage);height:100%;overflow:hidden}html.js .deck{justify-content:center;align-items:center;padding:0;display:flex;position:fixed;inset:0}html.js .slide{box-shadow:none;border-radius:0;flex:none;width:min(100vw,177.778vh);margin:0;display:none}html.js .slide.is-current{display:block}html.js .notes{display:none}html.js.overview,html.js.overview body{height:auto;overflow:auto}html.js.overview .deck{grid-template-columns:repeat(auto-fill, min(100%, var(--thumbnail-width,320px)));padding:calc(var(--overview-toolbar-height,120px) + 24px) 24px 96px;align-items:start;gap:20px;display:grid;position:static}html.js.overview .slide{cursor:pointer;border-radius:8px;outline:3px solid #0000;width:100%;display:block}html.js.overview .slide.is-selected{outline-color:var(--ui-accent)}html.js.overview .slide:focus-visible{outline-offset:4px}html.js.overview .slide>*{pointer-events:none}html.js.overview .slide[draggable=true]{cursor:grab;-webkit-user-select:none;user-select:none}html.js.overview .slide[draggable=true]:active{cursor:grabbing}html.js.overview .slide.drop-before{box-shadow:-8px 0 var(--ui-accent)}html.js.overview .slide.drop-after{box-shadow:8px 0 var(--ui-accent)}html.js.overview .slide.sort-dragging{opacity:.5}html.js.overview .deck-ui.idle{opacity:1;pointer-events:auto}html.js.overview.notes-open .slide{width:100%}html.js.overview .notes-panel,.overview-bar{display:none}html.js.overview .overview-bar:not([hidden]){z-index:26;box-sizing:border-box;background:var(--ui-panel);color:var(--ui-panel-fg);border-bottom:1px solid var(--ui-border);font:14px/1.4 var(--ui-font);flex-direction:column;gap:8px;max-height:45vh;padding:12px 20px;display:flex;position:fixed;inset:0 0 auto;overflow:auto}.overview-tools,.overview-size{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.overview-bar button{font:inherit;border:1px solid var(--ui-border);background:var(--ui-bg);color:var(--ui-fg);cursor:pointer;border-radius:6px;padding:6px 10px}.overview-bar button:focus-visible,.overview-bar input:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}.overview-bar button:disabled{opacity:.4;cursor:default}.overview-bar input[type=range]{width:130px;accent-color:var(--ui-accent)}.overview-bar input[type=number]{width:60px;font:inherit;color:var(--ui-fg);background:var(--ui-bg);border:1px solid var(--ui-border);padding:5px}.overview-bar [data-sort-status]{overflow-wrap:anywhere;flex-basis:100%}.overview-bar output{min-width:4ch}@media print{html.js.overview .overview-bar{display:none!important}}.deck-ui{z-index:20;font:600 14px/1 var(--ui-font);color:var(--ui-fg);background:var(--ui-bg);border:1px solid var(--ui-border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;align-items:center;gap:2px;padding:4px;transition:opacity .4s;display:flex;position:fixed;bottom:16px;left:16px;box-shadow:0 6px 24px #00000047}.deck-ui button{min-width:34px;height:34px;font:inherit;color:inherit;cursor:pointer;background:0 0;border:0;border-radius:999px;justify-content:center;align-items:center;padding:0 9px;display:inline-flex}.deck-ui button:hover,.deck-ui button:focus-visible{background:var(--ui-hover);color:var(--ui-accent-fg);outline:none}.deck-ui button[disabled]{opacity:.35;cursor:default;background:0 0}.deck-ui svg{fill:none;stroke:currentColor;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}.deck-ui [data-counter]{text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;min-width:64px}.deck-ui .sep{background:var(--ui-border);width:1px;height:20px;margin:0 4px}.deck-ui [data-fs-exit],html.is-fullscreen .deck-ui [data-fs-enter]{display:none}html.is-fullscreen .deck-ui [data-fs-exit]{display:block}.deck-ui.idle{opacity:0;pointer-events:none}.deck-progress{z-index:19;background:var(--ui-track);height:3px;position:fixed;bottom:0;left:0;right:0}.deck-progress>span{background:var(--ui-progress);width:0;height:100%;transition:width .35s;display:block}html.no-js .deck-ui,html.no-js .deck-progress,html.no-js .help,html.no-js .notes-panel,html.js.overview .deck-progress{display:none}.help{z-index:30;font:16px/1.6 var(--ui-font);color:var(--ui-panel-fg);background:#0009;justify-content:center;align-items:center;display:none;position:fixed;inset:0}.help.open{display:flex}.help>div{background:var(--ui-panel);border-top:6px solid var(--ui-accent);border-radius:10px;min-width:340px;padding:28px 36px}.help h2{color:var(--ui-panel-head);margin:0 0 12px;font-size:22px}.help kbd{text-align:center;border:1px solid var(--ui-border);border-radius:4px;min-width:22px;margin-right:8px;padding:0 6px;font:13px/1.6 Menlo,monospace;display:inline-block}.help .hint{opacity:.7;margin-top:10px}.notes{box-sizing:border-box;background:var(--ui-panel);width:min(100% - 32px,1600px);color:var(--ui-panel-fg);border-left:6px solid var(--ui-accent);font:16px/1.5 var(--ui-font);margin:-16px auto 40px;padding:20px 28px}.notes h3{letter-spacing:.06em;text-transform:uppercase;color:var(--ui-panel-head);margin:0 0 8px;font-size:13px}.notes h4{color:var(--ui-panel-head);margin:14px 0 4px;font-size:14px}.notes ul{margin:0;padding-left:22px;list-style:outside}.notes p{margin:0 0 8px}.notes .meta{opacity:.75;font-size:14px}.notes-panel{z-index:25;background:var(--ui-notes);color:#fff;border-top:4px solid var(--ui-accent);max-height:38vh;font:17px/1.5 var(--ui-font);box-sizing:border-box;padding:18px 28px 72px;display:none;position:fixed;bottom:0;left:0;right:0;overflow:auto}.notes-panel.open{display:block}.notes-panel h3{letter-spacing:.06em;text-transform:uppercase;color:var(--ui-accent);margin:0 0 6px;font-size:13px}.notes-panel h4{color:#fff;margin:12px 0 4px;font-size:14px}.notes-panel .meta{color:#ddd;font-size:14px}.notes-panel ul{margin:0;padding-left:22px;list-style:outside}.notes-panel p{margin:0 0 8px}html.js.notes-open .deck{bottom:38vh}html.js.notes-open .slide{width:min(100vw,110.222vh)}.notes-close{float:right;cursor:pointer;background:var(--ui-accent);color:#000;font:bold 14px/1.2 var(--ui-font);border:0;border-radius:4px;margin:-4px 0 0 16px;padding:6px 14px;position:sticky;top:0}.notes-close:hover,.notes-close:focus-visible{background:#fff;outline:none}html.speaker-view,html.speaker-view body{color:#f1f5f9;height:100%;font-family:var(--ui-font);background:#0b1020;margin:0;overflow:hidden}html.speaker-view body{flex-direction:column;display:flex}.spk-bar{font:600 16px/1.2 var(--ui-font);background:#111831;border-bottom:1px solid #26304f;flex:none;align-items:center;gap:14px;padding:10px 20px;display:flex}.spk-bar button{font:inherit;color:#f1f5f9;cursor:pointer;background:#1e2747;border:1px solid #33406a;border-radius:8px;padding:6px 12px}.spk-bar button:hover,.spk-bar button:focus-visible{background:#2a3561;outline:none}.spk-count{text-align:center;font-variant-numeric:tabular-nums;min-width:64px}.spk-clock{font-variant-numeric:tabular-nums;color:#5eead4;margin-left:12px;font-size:26px}.spk-pace{color:#94a3b8;font-weight:500}.spk-bar [data-spk=reset]{margin-left:auto;font-weight:500}html.spk-over .spk-clock,html.spk-over .spk-pace{color:#fbbf24}.spk-main{grid-template-columns:minmax(0, var(--spk-notes-width,66%)) 16px minmax(0, 1fr);flex:1;gap:0;min-height:0;padding:20px;display:grid}.spk-divider{cursor:col-resize;touch-action:none;border-radius:6px;position:relative}.spk-divider:before{content:"";background:#33406a;border-radius:4px;width:4px;position:absolute;top:0;bottom:0;left:6px}.spk-divider:hover:before,.spk-divider:focus-visible:before,.spk-resizing .spk-divider:before{background:#5eead4}.spk-divider:focus-visible{outline-offset:1px;outline:2px solid #5eead4}html.spk-resizing,html.spk-resizing *{-webkit-user-select:none;user-select:none;cursor:col-resize!important}.spk-text-controls{align-items:center;gap:4px;display:inline-flex}.spk-bar button:disabled{opacity:.45;cursor:default}.spk-notes{min-width:0;font-size:calc(22px * var(--spk-note-scale,1));overflow-wrap:anywhere;padding:4px 16px 40px 4px;line-height:1.5;overflow:auto}.spk-notes h3{font-size:calc(15px * var(--spk-note-scale,1));letter-spacing:.06em;text-transform:uppercase;color:#5eead4;margin:0 0 6px}.spk-notes .meta{color:#94a3b8;font-size:calc(16px * var(--spk-note-scale,1));margin:0 0 14px}.spk-notes .key{font-size:calc(26px * var(--spk-note-scale,1));background:#13213a;border-left:5px solid #5eead4;border-radius:6px;margin:0 0 18px;padding:14px 18px;line-height:1.35}.spk-notes h4{font-size:calc(15px * var(--spk-note-scale,1));letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:18px 0 6px}.spk-notes ul{margin:0;padding-left:26px;list-style:outside}.spk-notes li{margin-bottom:10px}.spk-notes p{margin:0 0 10px}.spk-notes a{color:#93c5fd;word-break:break-all}.spk-notes details{font-size:calc(18px * var(--spk-note-scale,1));border:1px solid #26304f;border-radius:8px;margin-top:16px;padding:8px 14px}.spk-notes summary{cursor:pointer;font-size:calc(15px * var(--spk-note-scale,1));letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;font-weight:600}.spk-notes details ul{margin-top:10px}.spk-side{flex-direction:column;gap:8px;min-width:0;min-height:0;padding-left:12px;display:flex;overflow:auto}.spk-label{letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:0;font-size:14px;font-weight:600}.spk-label+.spk-frame{margin-bottom:12px}.spk-frame{border:1px solid #33406a;border-radius:8px;flex-shrink:0;overflow:hidden}.spk-frame.empty{aspect-ratio:16/9;background:#111831}html.speaker-view .spk-frame .slide{width:100%;box-shadow:none;border-radius:0;margin:0;display:block}html.speaker-view [data-spk-next]{opacity:.85}.spk-status{color:#94a3b8;max-width:34ch;font-size:14px;font-weight:500;line-height:1.3}.spk-status.spk-dirty{color:#fbbf24}.spk-status.spk-saving{color:#93c5fd}.spk-status.spk-saved:not(.spk-dirty){color:#5eead4}.spk-bar{flex-wrap:wrap}.spk-bar button[hidden]{display:none}.spk-export-status{color:#5eead4;overflow-wrap:anywhere;background:#13213a;flex:none;margin:0;padding:10px 20px;font-size:14px;line-height:1.4}.spk-export-status[hidden]{display:none}.spk-export-status.spk-export-error{color:#fbbf24}.spk-status{overflow-wrap:anywhere}.spk-bar [data-spk=edit]{margin-left:auto}.spk-bar [data-spk=reset]{margin-left:0}html.spk-editing .spk-bar [data-spk=edit]{color:#0b1020;background:#5eead4;border-color:#5eead4}.spk-edit{font-size:calc(18px * var(--spk-note-scale,1));flex-direction:column;gap:10px;display:flex}.spk-edit-head{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.spk-edit-head h3{margin:0 auto 0 0}.spk-edit-label{letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:8px 0 2px;font-size:14px;font-weight:600}.spk-edit-field{flex-direction:column;gap:4px;display:flex}.spk-edit textarea,.spk-edit input{box-sizing:border-box;width:100%;font:calc(18px * var(--spk-note-scale,1))/1.45 var(--ui-font);color:#f1f5f9;resize:vertical;background:#111831;border:1px solid #33406a;border-radius:8px;padding:8px 12px}.spk-edit textarea:focus,.spk-edit input:focus{outline-offset:0;border-color:#5eead4;outline:2px solid #5eead4}.spk-edit-minutes input{width:120px}.spk-edit-row{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px;display:grid}.spk-edit-row .spk-edit-warn{grid-column:1/-1}.spk-edit-tools{gap:4px;display:flex}.spk-edit-qa{border:1px solid #26304f;border-radius:8px;flex-direction:column;gap:6px;padding:10px 12px;display:flex}.spk-edit-src{color:#cbd5e1;justify-content:space-between;align-items:center;gap:10px;font-size:15px;display:flex}.spk-edit button{font:600 14px/1.2 var(--ui-font);color:#f1f5f9;cursor:pointer;background:#1e2747;border:1px solid #33406a;border-radius:8px;align-self:flex-start;padding:6px 10px}.spk-edit button:hover,.spk-edit button:focus-visible{background:#2a3561;outline:none}.spk-edit-warn{color:#fbbf24;margin:0;font-size:14px}.spk-edit-hint{color:#94a3b8;margin:0;font-size:14px}@media (max-width:620px){.spk-main{flex-direction:column;gap:20px;padding:12px;display:flex;overflow:auto}.spk-notes{flex:none;height:55vh;min-height:240px}.spk-divider{display:none}.spk-side{flex:none;padding-left:0;overflow:visible}.spk-bar{gap:8px;padding:8px 12px}.spk-pace{flex-basis:100%}}}@layer utilities{.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.-top-340{top:calc(var(--spacing) * -340)}.-top-384{top:calc(var(--spacing) * -384)}.top-1\/2{top:50%}.-right-32{right:calc(var(--spacing) * -32)}.-right-96{right:calc(var(--spacing) * -96)}.-right-150{right:calc(var(--spacing) * -150)}.-right-192{right:calc(var(--spacing) * -192)}.-bottom-380{bottom:calc(var(--spacing) * -380)}.-bottom-480{bottom:calc(var(--spacing) * -480)}.-left-96{left:calc(var(--spacing) * -96)}.-left-190{left:calc(var(--spacing) * -190)}.-left-192{left:calc(var(--spacing) * -192)}.z-10{z-index:10}.m-0{margin:0}.mt-0{margin-top:0}.mt-6{margin-top:calc(var(--spacing) * 6)}.mt-12{margin-top:calc(var(--spacing) * 12)}.mt-14{margin-top:calc(var(--spacing) * 14)}.mt-18{margin-top:calc(var(--spacing) * 18)}.mt-20{margin-top:calc(var(--spacing) * 20)}.mt-24{margin-top:calc(var(--spacing) * 24)}.mt-28{margin-top:calc(var(--spacing) * 28)}.mt-30{margin-top:calc(var(--spacing) * 30)}.mt-36{margin-top:calc(var(--spacing) * 36)}.mt-46{margin-top:calc(var(--spacing) * 46)}.mt-56{margin-top:calc(var(--spacing) * 56)}.mt-80{margin-top:calc(var(--spacing) * 80)}.mt-115{margin-top:calc(var(--spacing) * 115)}.mb-0{margin-bottom:0}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-flex{display:inline-flex}.h-20{height:calc(var(--spacing) * 20)}.h-30{height:calc(var(--spacing) * 30)}.h-32{height:calc(var(--spacing) * 32)}.h-34{height:calc(var(--spacing) * 34)}.h-36{height:calc(var(--spacing) * 36)}.h-40{height:calc(var(--spacing) * 40)}.h-46{height:calc(var(--spacing) * 46)}.h-60{height:calc(var(--spacing) * 60)}.h-68{height:calc(var(--spacing) * 68)}.h-76{height:calc(var(--spacing) * 76)}.h-88{height:calc(var(--spacing) * 88)}.h-860{height:calc(var(--spacing) * 860)}.h-960{height:calc(var(--spacing) * 960)}.h-1056{height:calc(var(--spacing) * 1056)}.h-1150{height:calc(var(--spacing) * 1150)}.min-h-0{min-height:0}.w-20{width:calc(var(--spacing) * 20)}.w-30{width:calc(var(--spacing) * 30)}.w-32{width:calc(var(--spacing) * 32)}.w-34{width:calc(var(--spacing) * 34)}.w-36{width:calc(var(--spacing) * 36)}.w-40{width:calc(var(--spacing) * 40)}.w-46{width:calc(var(--spacing) * 46)}.w-60{width:calc(var(--spacing) * 60)}.w-68{width:calc(var(--spacing) * 68)}.w-76{width:calc(var(--spacing) * 76)}.w-88{width:calc(var(--spacing) * 88)}.w-760{width:calc(var(--spacing) * 760)}.w-860{width:calc(var(--spacing) * 860)}.w-960{width:calc(var(--spacing) * 960)}.w-1056{width:calc(var(--spacing) * 1056)}.w-1150{width:calc(var(--spacing) * 1150)}.max-w-900{max-width:calc(var(--spacing) * 900)}.max-w-1150{max-width:calc(var(--spacing) * 1150)}.max-w-1500{max-width:calc(var(--spacing) * 1500)}.max-w-1600{max-width:calc(var(--spacing) * 1600)}.min-w-0{min-width:0}.flex-1{flex:1}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:calc(calc(1 / 2 * 100%) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}.list-none{list-style-type:none}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-rows-2{grid-template-rows:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-center{justify-content:center}.gap-14{gap:calc(var(--spacing) * 14)}.gap-20{gap:calc(var(--spacing) * 20)}.gap-24{gap:calc(var(--spacing) * 24)}.gap-28{gap:calc(var(--spacing) * 28)}.gap-30{gap:calc(var(--spacing) * 30)}.gap-32{gap:calc(var(--spacing) * 32)}.gap-34{gap:calc(var(--spacing) * 34)}.gap-96{gap:calc(var(--spacing) * 96)}.overflow-hidden{overflow:hidden}.rounded-\[calc\(var\(--spacing\)\*20\)\]{border-radius:calc(var(--spacing) * 20)}.rounded-\[calc\(var\(--spacing\)\*28\)\]{border-radius:calc(var(--spacing) * 28)}.rounded-full{border-radius:3.40282e38px}.bg-amber-400\/10{background-color:#ff9f361a}@supports (color:color-mix(in lab, red, red)){.bg-amber-400\/10{background-color:color-mix(in oklab, var(--color-amber-400) 10%, transparent)}}.bg-emerald-400\/10{background-color:#29b5e81a}@supports (color:color-mix(in lab, red, red)){.bg-emerald-400\/10{background-color:color-mix(in oklab, var(--color-emerald-400) 10%, transparent)}}.bg-emerald-500\/15{background-color:#29b5e826}@supports (color:color-mix(in lab, red, red)){.bg-emerald-500\/15{background-color:color-mix(in oklab, var(--color-emerald-500) 15%, transparent)}}.bg-emerald-500\/20{background-color:#29b5e833}@supports (color:color-mix(in lab, red, red)){.bg-emerald-500\/20{background-color:color-mix(in oklab, var(--color-emerald-500) 20%, transparent)}}.bg-indigo-400\/10{background-color:#29b5e81a}@supports (color:color-mix(in lab, red, red)){.bg-indigo-400\/10{background-color:color-mix(in oklab, var(--color-indigo-400) 10%, transparent)}}.bg-indigo-600\/20{background-color:#1b4a6633}@supports (color:color-mix(in lab, red, red)){.bg-indigo-600\/20{background-color:color-mix(in oklab, var(--color-indigo-600) 20%, transparent)}}.bg-indigo-600\/30{background-color:#1b4a664d}@supports (color:color-mix(in lab, red, red)){.bg-indigo-600\/30{background-color:color-mix(in oklab, var(--color-indigo-600) 30%, transparent)}}.bg-sky-400\/10{background-color:#29b5e81a}@supports (color:color-mix(in lab, red, red)){.bg-sky-400\/10{background-color:color-mix(in oklab, var(--color-sky-400) 10%, transparent)}}.bg-slate-950{background-color:var(--color-slate-950)}.bg-teal-400\/10{background-color:#71d3dc1a}@supports (color:color-mix(in lab, red, red)){.bg-teal-400\/10{background-color:color-mix(in oklab, var(--color-teal-400) 10%, transparent)}}.bg-violet-400\/10{background-color:#71d3dc1a}@supports (color:color-mix(in lab, red, red)){.bg-violet-400\/10{background-color:color-mix(in oklab, var(--color-violet-400) 10%, transparent)}}.bg-white\/\[0\.04\]{background-color:#ffffff0a}@supports (color:color-mix(in lab, red, red)){.bg-white\/\[0\.04\]{background-color:color-mix(in oklab, var(--color-white) 4%, transparent)}}.bg-white\/\[0\.06\]{background-color:#ffffff0f}@supports (color:color-mix(in lab, red, red)){.bg-white\/\[0\.06\]{background-color:color-mix(in oklab, var(--color-white) 6%, transparent)}}.bg-gradient-to-br{--tw-gradient-position:to bottom right in oklab;background-image:linear-gradient(var(--tw-gradient-stops))}.bg-gradient-to-r{--tw-gradient-position:to right in oklab;background-image:linear-gradient(var(--tw-gradient-stops))}.bg-\[radial-gradient\(circle_at_1px_1px\,rgba\(255\,255\,255\,0\.07\)_1px\,transparent_0\)\]{background-image:radial-gradient(circle at 1px 1px,#ffffff12 1px,#0000 0)}.from-emerald-300{--tw-gradient-from:var(--color-emerald-300);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.from-emerald-400\/15{--tw-gradient-from:#29b5e826}@supports (color:color-mix(in lab, red, red)){.from-emerald-400\/15{--tw-gradient-from:color-mix(in oklab, var(--color-emerald-400) 15%, transparent)}}.from-emerald-400\/15{--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.from-indigo-300{--tw-gradient-from:var(--color-indigo-300);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.from-sky-300{--tw-gradient-from:var(--color-sky-300);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.from-slate-950{--tw-gradient-from:var(--color-slate-950);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.via-indigo-950{--tw-gradient-via:var(--color-indigo-950);--tw-gradient-via-stops:var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-via-stops)}.via-teal-300{--tw-gradient-via:var(--color-teal-300);--tw-gradient-via-stops:var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-via-stops)}.to-sky-400{--tw-gradient-to:var(--color-sky-400);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.to-sky-500\/10{--tw-gradient-to:#29b5e81a}@supports (color:color-mix(in lab, red, red)){.to-sky-500\/10{--tw-gradient-to:color-mix(in oklab, var(--color-sky-500) 10%, transparent)}}.to-sky-500\/10{--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.to-slate-900{--tw-gradient-to:var(--color-slate-900);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position))}.bg-\[size\:calc\(var\(--spacing\)\*46\)_calc\(var\(--spacing\)\*46\)\]{background-size:calc(var(--spacing) * 46) calc(var(--spacing) * 46)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-0{padding:0}.p-40{padding:calc(var(--spacing) * 40)}.p-42{padding:calc(var(--spacing) * 42)}.p-44{padding:calc(var(--spacing) * 44)}.p-56{padding:calc(var(--spacing) * 56)}.px-26{padding-inline:calc(var(--spacing) * 26)}.px-112{padding-inline:calc(var(--spacing) * 112)}.px-154{padding-inline:calc(var(--spacing) * 154)}.py-12{padding-block:calc(var(--spacing) * 12)}.pt-6{padding-top:calc(var(--spacing) * 6)}.pt-92{padding-top:calc(var(--spacing) * 92)}.pb-100{padding-bottom:calc(var(--spacing) * 100)}.text-p-body{font-size:var(--text-p-body);line-height:var(--tw-leading,var(--text-p-body--line-height))}.text-p-display{font-size:var(--text-p-display);line-height:var(--tw-leading,var(--text-p-display--line-height))}.text-p-eyebrow{font-size:var(--text-p-eyebrow);line-height:var(--tw-leading,var(--text-p-eyebrow--line-height))}.text-p-h3{font-size:var(--text-p-h3);line-height:var(--tw-leading,var(--text-p-h3--line-height))}.text-p-lead{font-size:var(--text-p-lead);line-height:var(--tw-leading,var(--text-p-lead--line-height))}.text-p-small{font-size:var(--text-p-small);line-height:var(--tw-leading,var(--text-p-small--line-height))}.text-p-stat{font-size:var(--text-p-stat);line-height:var(--tw-leading,var(--text-p-stat--line-height))}.text-p-title{font-size:var(--text-p-title);line-height:var(--tw-leading,var(--text-p-title--line-height))}.text-\[calc\(var\(--spacing\)\*66\)\]{font-size:calc(var(--spacing) * 66)}.leading-none{--tw-leading:1;line-height:1}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-extrabold{--tw-font-weight:var(--font-weight-extrabold);font-weight:var(--font-weight-extrabold)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-\[0\.2em\]{--tw-tracking:.2em;letter-spacing:.2em}.tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.text-amber-300{color:var(--color-amber-300)}.text-emerald-200{color:var(--color-emerald-200)}.text-emerald-300{color:var(--color-emerald-300)}.text-indigo-300{color:var(--color-indigo-300)}.text-sky-300{color:var(--color-sky-300)}.text-slate-100{color:var(--color-slate-100)}.text-slate-200{color:var(--color-slate-200)}.text-slate-300{color:var(--color-slate-300)}.text-slate-400{color:var(--color-slate-400)}.text-teal-300{color:var(--color-teal-300)}.text-transparent{color:#0000}.text-violet-300{color:var(--color-violet-300)}.text-white{color:var(--color-white)}.uppercase{text-transform:uppercase}.shadow-\[0_0_calc\(var\(--spacing\)\*140\)_rgba\(16\,185\,129\,0\.12\)\]{--tw-shadow:0 0 calc(var(--spacing) * 140) var(--tw-shadow-color,#10b9811f);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-1{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.ring-amber-300\/25{--tw-ring-color:#ff9f3640}@supports (color:color-mix(in lab, red, red)){.ring-amber-300\/25{--tw-ring-color:color-mix(in oklab, var(--color-amber-300) 25%, transparent)}}.ring-emerald-300\/25{--tw-ring-color:#29b5e840}@supports (color:color-mix(in lab, red, red)){.ring-emerald-300\/25{--tw-ring-color:color-mix(in oklab, var(--color-emerald-300) 25%, transparent)}}.ring-emerald-300\/30{--tw-ring-color:#29b5e84d}@supports (color:color-mix(in lab, red, red)){.ring-emerald-300\/30{--tw-ring-color:color-mix(in oklab, var(--color-emerald-300) 30%, transparent)}}.ring-indigo-300\/25{--tw-ring-color:#29b5e840}@supports (color:color-mix(in lab, red, red)){.ring-indigo-300\/25{--tw-ring-color:color-mix(in oklab, var(--color-indigo-300) 25%, transparent)}}.ring-sky-300\/25{--tw-ring-color:#71d3dc40}@supports (color:color-mix(in lab, red, red)){.ring-sky-300\/25{--tw-ring-color:color-mix(in oklab, var(--color-sky-300) 25%, transparent)}}.ring-teal-300\/25{--tw-ring-color:#71d3dc40}@supports (color:color-mix(in lab, red, red)){.ring-teal-300\/25{--tw-ring-color:color-mix(in oklab, var(--color-teal-300) 25%, transparent)}}.ring-violet-300\/25{--tw-ring-color:#71d3dc40}@supports (color:color-mix(in lab, red, red)){.ring-violet-300\/25{--tw-ring-color:color-mix(in oklab, var(--color-violet-300) 25%, transparent)}}.ring-white\/10{--tw-ring-color:#ffffff1a}@supports (color:color-mix(in lab, red, red)){.ring-white\/10{--tw-ring-color:color-mix(in oklab, var(--color-white) 10%, transparent)}}.ring-white\/15{--tw-ring-color:#ffffff26}@supports (color:color-mix(in lab, red, red)){.ring-white\/15{--tw-ring-color:color-mix(in oklab, var(--color-white) 15%, transparent)}}.blur-\[calc\(var\(--spacing\)\*150\)\]{--tw-blur:blur(calc(var(--spacing) * 150));filter:var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,)}.backdrop-blur-sm{--tw-backdrop-blur:blur(var(--blur-sm));-webkit-backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,)}}@media print{@page{size:13.333in 7.5in;margin:0}html,body,html.js,html.js body{background:var(--ui-print)!important;height:auto!important;overflow:visible!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.deck,html.js .deck{padding:0!important;display:block!important;position:static!important}.slide,html.js .slide{break-after:page;page-break-after:always;break-inside:avoid;width:13.333in!important;box-shadow:none!important;border-radius:0!important;outline:none!important;margin:0!important;display:block!important}.deck-ui,.deck-progress,.help,.notes-panel,.notes{display:none!important}}.style-editorial{--ed-bg:#071b29;--ed-panel:#0d2b3f;--ed-line:#1b4a66;--ed-muted:#c8c8c8;--ed-cyan:#71d3dc;--ed-violet:#29b5e8;--ed-radius:calc(var(--spacing) * 22);background:var(--ed-bg)}.style-editorial .canvas{background:radial-gradient(ellipse at 94% 2%, #12384f 0, transparent 58%), radial-gradient(ellipse at 0% 100%, #12384f 0, transparent 50%), var(--ed-bg);color:#f5f5f5}.style-editorial .canvas>[data-decor]{display:none}.style-editorial [data-role=title]{letter-spacing:-.04em;font-weight:700}.style-editorial [data-role=eyebrow],.style-editorial thead th{color:var(--ed-cyan)}.style-editorial [data-role=body],.style-editorial [data-role=caption]{color:var(--ed-muted)}.style-editorial [data-card]{background:var(--ed-panel);border:1px solid var(--ed-line);border-radius:var(--ed-radius);box-shadow:none}.style-editorial .icon-tile{color:var(--ed-cyan);box-shadow:none;background:#12384f}.style-editorial [data-role=title] .bg-clip-text{background-image:linear-gradient(105deg, var(--ed-cyan), var(--ed-violet))}.style-editorial[data-layout=three_col] [data-card],.style-editorial[data-layout=four_col] [data-card]{border-top:calc(var(--spacing)*3) solid var(--ed-violet);border-radius:0 0 var(--ed-radius) var(--ed-radius)}.style-editorial[data-layout=three_col] [data-card]:nth-child(2){border-top-color:var(--ed-cyan)}.style-editorial [data-role=footer]{color:var(--ed-muted)}.editorial-featured{gap:calc(var(--spacing)*26);flex:1;grid-template-rows:repeat(2,minmax(0,1fr));grid-template-columns:1.1fr 1fr 1fr;min-height:0;display:grid}.editorial-featured [data-card]{padding:calc(var(--spacing)*28);min-width:0;min-height:0}.editorial-featured .featured-card{background:linear-gradient(145deg,#12384f,#11567f);flex-direction:column;grid-row:span 2;justify-content:center;display:flex}.editorial-featured .featured-card [data-role=heading]{font-size:calc(var(--spacing)*48)}.editorial-featured.count-3{grid-template-columns:1.15fr 1fr}.editorial-featured.count-4 [data-card]:last-child{grid-column:span 2}.editorial-featured [data-role=heading]{font-size:calc(var(--spacing)*30);margin-top:calc(var(--spacing)*18);margin-bottom:calc(var(--spacing)*12);line-height:1.2}.editorial-connected{align-items:flex-start;margin:auto 0;padding:0;list-style:none;display:flex}.editorial-connected [data-card]{border:0;border-top:2px solid var(--ed-line);min-width:0;padding:calc(var(--spacing)*28) calc(var(--spacing)*20);background:0 0;border-radius:0;flex:1}.editorial-connected .step-number{width:calc(var(--spacing)*75);height:calc(var(--spacing)*75);font-size:calc(var(--spacing)*32);border:1px solid var(--ed-line);color:var(--ed-cyan);margin-bottom:calc(var(--spacing)*28);background:#0d2b3f;border-radius:50%;place-items:center;display:grid}.editorial-connected .step-highlight .step-number{border-color:var(--ed-violet);color:var(--ed-violet)}.editorial-connected [data-role=heading]{font-size:calc(var(--spacing)*34);margin-bottom:calc(var(--spacing)*18);line-height:1.2}.editorial-callout-grid{gap:calc(var(--spacing)*60);flex:1;grid-template-rows:minmax(0,1fr);grid-template-columns:1.25fr 1fr;min-height:0;display:grid}.editorial-callout-grid.image-right{grid-template-columns:1fr 1.25fr}.editorial-callout-grid.image-right figure{order:2}.editorial-callout-grid figure{align-items:center;min-height:0;margin:0;display:flex}.editorial-callout-grid img{object-fit:contain;width:100%;height:100%;min-height:0}.editorial-callouts{justify-content:center;gap:calc(var(--spacing)*28);flex-direction:column;min-height:0;display:flex}.editorial-callouts [data-card]{border:0;border-left:2px solid var(--ed-line);padding-left:calc(var(--spacing)*24);background:0 0;border-radius:0}.editorial-callouts [data-role=heading]{font-size:calc(var(--spacing)*32);margin:calc(var(--spacing)*9) 0;line-height:1.2}.editorial-callout-number{font-size:calc(var(--spacing)*23);color:var(--ed-cyan)}@media (prefers-reduced-motion:no-preference){html.js:not(.overview) .style-editorial.is-current .plain-content-frame{animation:.28s ease-out both editorial-enter}@keyframes editorial-enter{0%{translate:0 calc(var(--spacing)*8)}to{translate:0}}}@media print{.style-editorial *{animation:none!important}}:root{--ui-font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--ui-stage:#071b29;--ui-bg:#0d2b3fd9;--ui-fg:#ddd;--ui-border:#ffffff1f;--ui-hover:#ffffff1a;--ui-accent:#29b5e8;--ui-accent-fg:#fff;--ui-track:#ffffff14;--ui-progress:linear-gradient(90deg, #29b5e8, #71d3dc);--ui-panel:#0d2b3f;--ui-panel-fg:#efefef;--ui-panel-head:#71d3dc;--ui-notes:#0d2b3f;--ui-print:#071b29}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-gradient-position{syntax:"*";inherits:false}@property --tw-gradient-from{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-via{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-to{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-stops{syntax:"*";inherits:false}@property --tw-gradient-via-stops{syntax:"*";inherits:false}@property --tw-gradient-from-position{syntax:"<length-percentage>";inherits:false;initial-value:0%}@property --tw-gradient-via-position{syntax:"<length-percentage>";inherits:false;initial-value:50%}@property --tw-gradient-to-position{syntax:"<length-percentage>";inherits:false;initial-value:100%}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="l-building-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h4" /> <path d="M10 8h4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /> <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol><symbol id="l-shield-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></symbol><symbol id="l-file-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <circle cx="11.5" cy="14.5" r="2.5" /> <path d="M13.3 16.3 15 18" /></symbol><symbol id="l-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol><symbol id="l-clipboard-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol><symbol id="l-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="l-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol><symbol id="l-battery-charging" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m11 7-3 5h4l-3 5" /> <path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935" /> <path d="M22 14v-4" /> <path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936" /></symbol><symbol id="l-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol><symbol id="l-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" /> <path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13" /></symbol><symbol id="l-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol><symbol id="l-calculator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></symbol><symbol id="l-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></symbol><symbol id="l-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M7 16h8" /> <path d="M7 11h12" /> <path d="M7 6h3" /></symbol><symbol id="l-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></symbol><symbol id="l-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" /></symbol><symbol id="l-message-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol><symbol id="l-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="l-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="l-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="l-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="l-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="l-trending-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17h6v-6" /> <path d="m22 17-8.5-8.5-5 5L2 7" /></symbol><symbol id="l-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol><symbol id="l-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></symbol><symbol id="l-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5V19A9 3 0 0 0 21 19V5" /> <path d="M3 12A9 3 0 0 0 21 12" /></symbol><symbol id="l-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></symbol><symbol id="l-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></symbol><symbol id="l-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol></defs></svg>
+<div class="overview-bar" data-overview-bar hidden aria-label="Slide overview controls">
+  <div class="overview-tools">
+    <strong data-selection aria-live="polite">Slide overview</strong>
+    <button type="button" data-overview="open">Open slide</button>
+    <label class="overview-size">Thumbnail size <button type="button" data-overview="smaller" aria-label="Smaller thumbnails">&#8722;</button><input data-thumbnail-size type="range" min="50" max="200" step="10" value="100" aria-label="Thumbnail size"><button type="button" data-overview="larger" aria-label="Larger thumbnails">+</button><output data-thumbnail-percent>100%</output></label>
+    <button type="button" data-overview="reset">Reset size</button>
+  </div>
+</div>
+<main class="deck" aria-label="Energy Assets, Intelligently Operated">
+
+<section class="slide theme-plain  style-editorial" id="slide-1" data-n="1" data-id="cover" data-layout="cover" aria-label="Slide 1: Energy Assets, Intelligently Operated">
+<div class="canvas overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -top-384 -left-192 w-1056 h-1056 bg-indigo-600/30" data-decor aria-hidden="true"></div>
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -bottom-480 -right-96 w-1150 h-1150 bg-emerald-500/20" data-decor aria-hidden="true"></div>
+  <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[size:calc(var(--spacing)*46)_calc(var(--spacing)*46)]" data-decor aria-hidden="true"></div>
+  <div class="absolute inset-0 flex flex-col justify-center px-154">
+    <h1 class="mt-0 mb-0 max-w-1600 text-p-display font-extrabold tracking-tight text-white" data-role="title"><span class="">Energy Assets,</span> <span class="bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-400 bg-clip-text text-transparent">Intelligently Operated</span></h1>
+    <p class="mt-46 mb-0 max-w-1150 text-p-lead text-slate-300" data-role="subtitle">Detect guarantee risks earlier, repair faster, lower energy costs</p>
+    <p class="mt-115 mb-0 text-p-small text-slate-400" data-role="byline"><span class="font-semibold text-slate-200">Jochen Joerg</span>&nbsp; &middot; &nbsp;November 2026</p>
+  </div>
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-2" data-n="2" data-id="scene" data-layout="grid" aria-label="Slide 2: Guaranteed Energy, Leaking Margin">
+<div class="canvas overflow-hidden bg-slate-950">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -bottom-380 -left-190 w-960 h-960 bg-emerald-500/15" data-decor aria-hidden="true"></div>
+  <div class="plain-content-frame absolute inset-0 flex flex-col px-112 pt-92 pb-100">
+    <header class="relative shrink-0">
+  <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300" data-role="eyebrow">Set the scene</p>
+  <h1 class="mt-18 text-p-title font-bold tracking-tight text-white" data-role="title">Guaranteed Energy, Leaking Margin</h1>
+</header>
+    <div class="relative mt-56 flex-1 min-h-0 flex flex-col" data-fit>
+      
+  
+  <div class="grid grid-cols-3 grid-rows-2 gap-30 flex-1 min-h-0">
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-building-2"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">The business</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>EIS builds and operates energy centres at hospitals, industrial parks and district heat networks on 10 to 20 year contracts.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-shield-alert"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">The promise</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Contracts guarantee availability and efficiency per quarter; every missed percentage point triggers a penalty.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-file-search"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">The workflow today</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Faults are reset and restarted, clauses sit in PDFs, and a missed guarantee shows up in the quarterly report.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-violet-400/10 ring-1 ring-violet-300/25 text-violet-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-zap"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">The unused lever</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Power prices change every hour, yet heat pumps run whenever heat is needed, at any price.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-gradient-to-br from-emerald-400/15 to-sky-500/10 ring-1 ring-emerald-300/30 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-amber-400/10 ring-1 ring-amber-300/25 text-amber-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-clipboard-check"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">To validate in discovery</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Sites and assets in scope, yearly penalty exposure, storage headroom, data sources and who acts on a recommendation.</p></div></div>
+    </div>
+  </div>
+  
+  
+
+    </div>
+  </div>
+  
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-3" data-n="3" data-id="usecases" data-layout="three_col" aria-label="Slide 3: Three Questions, Answered in Euro">
+<div class="canvas overflow-hidden bg-slate-950">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -top-340 -right-150 w-860 h-860 bg-indigo-600/20" data-decor aria-hidden="true"></div>
+  <div class="plain-content-frame absolute inset-0 flex flex-col px-112 pt-92 pb-100">
+    <header class="relative shrink-0">
+  <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300" data-role="eyebrow">Use cases in the demo</p>
+  <h1 class="mt-18 text-p-title font-bold tracking-tight text-white" data-role="title">Three Questions, Answered in Euro</h1>
+</header>
+    <div class="relative mt-56 flex-1 min-h-0 flex flex-col" data-fit>
+      
+  <div class="flex-1 min-h-0 flex flex-col justify-center">
+  <div class="grid grid-cols-3 gap-32">
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-triangle-alert"/></svg></span></span>
+      <h2 class="mt-30 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Guarantee risk</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p><strong>Before:</strong> the breach appears in the quarterly report.</p><p><strong>After:</strong> risk per contract in euro, weeks before quarter end.</p></div></div>
+    </div>
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-wrench"/></svg></span></span>
+      <h2 class="mt-30 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Root cause and fix</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p><strong>Before:</strong> repeated trips are reset, the manual is a PDF somewhere.</p><p><strong>After:</strong> trend, fault history and the OEM procedure in one answer.</p></div></div>
+    </div>
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-battery-charging"/></svg></span></span>
+      <h2 class="mt-30 mb-0 text-p-h3 font-semibold text-white" data-role="heading">EIS Flex</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p><strong>Before:</strong> heat pumps buy power at any price.</p><p><strong>After:</strong> the same heat in the cheapest hours, storage bridges the rest.</p></div></div>
+    </div>
+  </div>
+  <p class="rich relative mt-36 mb-0 text-p-small text-slate-400" data-role="caption">Live demo follows: one agent, questions in plain German or English.</p>
+  </div>
+
+    </div>
+  </div>
+  
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-4" data-n="4" data-id="beyond" data-layout="grid" aria-label="Slide 4: Beyond the Demo">
+<div class="canvas overflow-hidden bg-slate-950">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -bottom-380 -left-190 w-960 h-960 bg-emerald-500/15" data-decor aria-hidden="true"></div>
+  <div class="plain-content-frame absolute inset-0 flex flex-col px-112 pt-92 pb-100">
+    <header class="relative shrink-0">
+  <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300" data-role="eyebrow">Possible use cases</p>
+  <h1 class="mt-18 text-p-title font-bold tracking-tight text-white" data-role="title">Beyond the Demo</h1>
+</header>
+    <div class="relative mt-56 flex-1 min-h-0 flex flex-col" data-fit>
+      
+  
+  <div class="grid grid-cols-3 grid-rows-2 gap-30 flex-1 min-h-0">
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-activity"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Predictive maintenance</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Forecast failures from telemetry trends and plan service visits before a guarantee is at risk.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-leaf"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">CO2 and ESG reporting</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Report emissions per site and customer from the same operating data, ready for audits.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-users"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Customer portal</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Share availability, savings and reports directly with customers through governed data sharing.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-violet-400/10 ring-1 ring-violet-300/25 text-violet-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-calculator"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Contract pricing</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Price new bids from real performance of comparable sites instead of rules of thumb.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-amber-400/10 ring-1 ring-amber-300/25 text-amber-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-package"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Spare part planning</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Stock critical parts based on fault frequency across the fleet and OEM recommendations.</p></div></div>
+    </div>
+    <div class="min-w-0 min-h-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-40" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-68 h-68 rounded-[calc(var(--spacing)*20)] bg-teal-400/10 ring-1 ring-teal-300/25 text-teal-300" data-visual="icon" aria-hidden="true"><span class="icon block w-36 h-36"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-chart-bar"/></svg></span></span>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Portfolio benchmarking</h2>
+      <div class="mt-12"><div class="rich text-p-small text-slate-300" data-role="body"><p>Compare sites, assets and OEMs on availability, efficiency and cost per MWh.</p></div></div>
+    </div>
+  </div>
+  
+  
+
+    </div>
+  </div>
+  
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-5" data-n="5" data-id="solution" data-layout="process" aria-label="Slide 5: One Platform From Data to Decision">
+<div class="canvas overflow-hidden bg-slate-950">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -top-340 -right-150 w-860 h-860 bg-indigo-600/20" data-decor aria-hidden="true"></div>
+  <div class="plain-content-frame absolute inset-0 flex flex-col px-112 pt-92 pb-100">
+    <header class="relative shrink-0">
+  <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300" data-role="eyebrow">Solution at a glance</p>
+  <h1 class="mt-18 text-p-title font-bold tracking-tight text-white" data-role="title">One Platform From Data to Decision</h1>
+</header>
+    <div class="relative mt-56 flex-1 min-h-0 flex flex-col" data-fit>
+      
+  
+  <div class="flex-1 min-h-0 flex flex-col justify-center">
+  <ol class="m-0 p-0 list-none grid grid-cols-4 gap-30">
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">01</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-plug"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Connect</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Telemetry, maintenance, contracts, OEM manuals and day ahead power prices in one governed place.</p></div></div>
+      <span class="absolute top-1/2 -translate-y-1/2 -right-32 z-10 flex items-center justify-center w-34 h-34 rounded-full bg-slate-950 ring-1 ring-white/15 text-emerald-300" data-decor aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </span>
+    </li>
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">02</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-brain"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Understand</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>AI reads contracts and manuals; business metrics define availability, penalty and Flex margin once.</p></div></div>
+      <span class="absolute top-1/2 -translate-y-1/2 -right-32 z-10 flex items-center justify-center w-34 h-34 rounded-full bg-slate-950 ring-1 ring-white/15 text-emerald-300" data-decor aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </span>
+    </li>
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">03</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-message-square"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Ask</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>One agent answers in plain language, cites documents and shows the SQL behind each number.</p></div></div>
+      <span class="absolute top-1/2 -translate-y-1/2 -right-32 z-10 flex items-center justify-center w-34 h-34 rounded-full bg-slate-950 ring-1 ring-white/15 text-emerald-300" data-decor aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </span>
+    </li>
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-gradient-to-br from-emerald-400/15 to-sky-500/10 ring-1 ring-emerald-300/30 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">04</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-violet-400/10 ring-1 ring-violet-300/25 text-violet-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-circle-check"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Act</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Recommendations for maintenance and schedules; real time control stays with the local SCADA and EMS.</p></div></div>
+    </li>
+  </ol>
+  <p class="rich relative mt-36 mb-0 text-p-small text-slate-400" data-role="caption">In the demo: real EPEX day ahead prices; sites, assets, telemetry and contracts are simulated.</p>
+  </div>
+  
+
+    </div>
+  </div>
+  
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-6" data-n="6" data-id="why_snowflake" data-layout="three_col" aria-label="Slide 6: Why Snowflake for EIS">
+<div class="canvas overflow-hidden bg-slate-950">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -top-340 -right-150 w-860 h-860 bg-indigo-600/20" data-decor aria-hidden="true"></div>
+  <div class="plain-content-frame absolute inset-0 flex flex-col px-112 pt-92 pb-100">
+    <header class="relative shrink-0">
+  <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300" data-role="eyebrow">Why Snowflake</p>
+  <h1 class="mt-18 text-p-title font-bold tracking-tight text-white" data-role="title">Why Snowflake for EIS</h1>
+</header>
+    <div class="relative mt-56 flex-1 min-h-0 flex flex-col" data-fit>
+      
+  <div class="flex-1 min-h-0 flex flex-col justify-center">
+  <div class="grid grid-cols-3 gap-32">
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-layers"/></svg></span></span>
+      <h2 class="mt-30 mb-0 text-p-h3 font-semibold text-white" data-role="heading">All data, one governance</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Operating data, contracts, manuals and market prices live together under one set of roles and policies.</p></div></div>
+    </div>
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-sparkles"/></svg></span></span>
+      <h2 class="mt-30 mb-0 text-p-h3 font-semibold text-white" data-role="heading">AI where the data lives</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>AI functions, search and agents run inside the Snowflake perimeter, so data does not move to a separate AI stack.</p></div></div>
+    </div>
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-gauge"/></svg></span></span>
+      <h2 class="mt-30 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Start small, scale by use</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Consumption pricing and a managed service: a Proof of Value starts in weeks, without infrastructure to run.</p></div></div>
+    </div>
+  </div>
+  
+  </div>
+
+    </div>
+  </div>
+  
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-7" data-n="7" data-id="value" data-layout="stats" aria-label="Slide 7: What It Is Worth">
+<div class="canvas overflow-hidden bg-slate-950">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -top-340 -right-150 w-860 h-860 bg-indigo-600/20" data-decor aria-hidden="true"></div>
+  <div class="plain-content-frame absolute inset-0 flex flex-col px-112 pt-92 pb-100">
+    <header class="relative shrink-0">
+  <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300" data-role="eyebrow">Value</p>
+  <h1 class="mt-18 text-p-title font-bold tracking-tight text-white" data-role="title">What It Is Worth</h1>
+  <p class="mt-20 mb-0 max-w-1500 text-p-lead text-slate-300" data-role="subtitle">Example values from the demo run; discovery replaces them with your figures.</p>
+</header>
+    <div class="relative mt-56 flex-1 min-h-0 flex flex-col" data-fit>
+      
+  <div class="flex-1 min-h-0 flex flex-col justify-center">
+  <div class="grid grid-cols-3 gap-32">
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-shield-check"/></svg></span></span>
+      <p class="mt-28 mb-0 text-p-stat font-extrabold tracking-tight bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="stat" data-role="stat">€135k</p>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Penalty risk, one contract</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Klinikum Hamburg-Nord at 94 percent against a 97 percent guarantee, about €45k per missed point and quarter.</p></div></div>
+    </div>
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-trending-down"/></svg></span></span>
+      <p class="mt-28 mb-0 text-p-stat font-extrabold tracking-tight bg-gradient-to-r from-sky-300 to-sky-400 bg-clip-text text-transparent" data-visual="stat" data-role="stat">€6.4M</p>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Flex savings per year</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Realised on enrolled sites: same heat, heat pump power bought in the cheapest hours.</p></div></div>
+    </div>
+    <div class="min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-44" data-card>
+      <span class="icon-tile inline-flex shrink-0 items-center justify-center w-88 h-88 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-46 h-46"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-map-pin"/></svg></span></span>
+      <p class="mt-28 mb-0 text-p-stat font-extrabold tracking-tight bg-gradient-to-r from-indigo-300 to-sky-400 bg-clip-text text-transparent" data-visual="stat" data-role="stat">€1.5M</p>
+      <h2 class="mt-24 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Missed per year</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Potential on sites with heat pump and storage that are not enrolled yet: the rollout case.</p></div></div>
+    </div>
+  </div>
+  
+  </div>
+
+    </div>
+  </div>
+  
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-8" data-n="8" data-id="pov" data-layout="process" aria-label="Slide 8: A Proof of Value on Real Sites">
+<div class="canvas overflow-hidden bg-slate-950">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -top-340 -right-150 w-860 h-860 bg-indigo-600/20" data-decor aria-hidden="true"></div>
+  <div class="plain-content-frame absolute inset-0 flex flex-col px-112 pt-92 pb-100">
+    <header class="relative shrink-0">
+  <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300" data-role="eyebrow">Next step</p>
+  <h1 class="mt-18 text-p-title font-bold tracking-tight text-white" data-role="title">A Proof of Value on Real Sites</h1>
+</header>
+    <div class="relative mt-56 flex-1 min-h-0 flex flex-col" data-fit>
+      
+  
+  <div class="flex-1 min-h-0 flex flex-col justify-center">
+  <ol class="m-0 p-0 list-none grid grid-cols-4 gap-30">
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">01</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-target"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Scope</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Week 1: pick 3 to 5 sites, agree success measures and data access.</p></div></div>
+      <span class="absolute top-1/2 -translate-y-1/2 -right-32 z-10 flex items-center justify-center w-34 h-34 rounded-full bg-slate-950 ring-1 ring-white/15 text-emerald-300" data-decor aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </span>
+    </li>
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">02</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-database"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Connect</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Weeks 2 to 3: load telemetry, work orders, contracts and manuals for these sites.</p></div></div>
+      <span class="absolute top-1/2 -translate-y-1/2 -right-32 z-10 flex items-center justify-center w-34 h-34 rounded-full bg-slate-950 ring-1 ring-white/15 text-emerald-300" data-decor aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </span>
+    </li>
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">03</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-bot"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Prove</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Weeks 4 to 6: run the three use cases with the operations team and field service.</p></div></div>
+      <span class="absolute top-1/2 -translate-y-1/2 -right-32 z-10 flex items-center justify-center w-34 h-34 rounded-full bg-slate-950 ring-1 ring-white/15 text-emerald-300" data-decor aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </span>
+    </li>
+    <li class="relative min-w-0 flex flex-col rounded-[calc(var(--spacing)*28)] bg-gradient-to-br from-emerald-400/15 to-sky-500/10 ring-1 ring-emerald-300/30 p-42" data-card>
+      <div class="flex items-center gap-20">
+        <span class="text-[calc(var(--spacing)*66)] leading-none font-extrabold bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent" data-visual="number">04</span><span class="icon-tile inline-flex shrink-0 items-center justify-center w-60 h-60 rounded-[calc(var(--spacing)*20)] bg-violet-400/10 ring-1 ring-violet-300/25 text-violet-300" data-visual="icon" aria-hidden="true"><span class="icon block w-32 h-32"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-flag"/></svg></span></span>
+      </div>
+      <h2 class="mt-28 mb-0 text-p-h3 font-semibold text-white" data-role="heading">Decide</h2>
+      <div class="mt-14"><div class="rich text-p-body text-slate-300" data-role="body"><p>Weeks 7 to 8: review measured results and decide go or no go for rollout.</p></div></div>
+    </li>
+  </ol>
+  <p class="rich relative mt-36 mb-0 text-p-small text-slate-400" data-role="caption">Success measures: risk flagged weeks before quarter end, time to root cause, Flex margin per site.</p>
+  </div>
+  
+
+    </div>
+  </div>
+  
+</div>
+</section>
+<section class="slide theme-plain  style-editorial" id="slide-9" data-n="9" data-id="thanks" data-layout="thank_you" aria-label="Slide 9: Thank You!">
+<div class="canvas overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900">
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -top-384 -right-192 w-1056 h-1056 bg-emerald-500/20" data-decor aria-hidden="true"></div>
+  <div class="absolute rounded-full pointer-events-none blur-[calc(var(--spacing)*150)] -bottom-480 -left-96 w-1150 h-1150 bg-indigo-600/30" data-decor aria-hidden="true"></div>
+  <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[size:calc(var(--spacing)*46)_calc(var(--spacing)*46)]" data-decor aria-hidden="true"></div>
+  <div class="absolute inset-0 flex items-center gap-96 px-154">
+    <div class="relative flex-1 min-w-0 flex flex-col justify-center">
+      <h1 class="m-0 text-p-display font-extrabold tracking-tight text-white" data-role="title"><span class="">Thank</span> <span class="bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-400 bg-clip-text text-transparent">You!</span></h1>
+      <p class="mt-46 mb-0 max-w-900 text-p-lead text-slate-300" data-role="subtitle">Questions? Let&#x27;s keep the conversation going.</p>
+      <div class="mt-80 flex flex-wrap items-center gap-24" data-role="byline">
+        <span class="text-p-body font-semibold text-slate-100">Jochen Joerg</span>
+        <span class="inline-flex items-center gap-14 rounded-full bg-white/[0.06] ring-1 ring-white/15 px-26 py-12 text-p-small text-emerald-200">
+          <span class="icon block w-30 h-30 text-emerald-300" aria-hidden="true"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-mail"/></svg></span>jochen.joerg@snowflake.com
+        </span>
+      </div>
+    </div>
+    <div class="relative shrink-0 w-760 rounded-[calc(var(--spacing)*28)] bg-white/[0.04] ring-1 ring-white/10 p-56 backdrop-blur-sm shadow-[0_0_calc(var(--spacing)*140)_rgba(16,185,129,0.12)]" data-visual="takeaways">
+      <p class="m-0 text-p-eyebrow font-semibold uppercase tracking-[0.2em] text-emerald-300">Key takeaways</p>
+      <ul class="mt-36 mb-0 p-0 list-none flex flex-col gap-34">
+        <li class="flex items-start gap-28">
+          <span class="icon-tile inline-flex shrink-0 items-center justify-center w-76 h-76 rounded-[calc(var(--spacing)*20)] bg-emerald-400/10 ring-1 ring-emerald-300/25 text-emerald-300" data-visual="icon" aria-hidden="true"><span class="icon block w-40 h-40"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-triangle-alert"/></svg></span></span>
+          <div class="min-w-0 pt-6">
+            <p class="m-0 text-p-body font-semibold text-white">See risk early</p>
+            <p class="mt-6 mb-0 text-p-small text-slate-400">Guarantee risk in euro, weeks before quarter end.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-28">
+          <span class="icon-tile inline-flex shrink-0 items-center justify-center w-76 h-76 rounded-[calc(var(--spacing)*20)] bg-sky-400/10 ring-1 ring-sky-300/25 text-sky-300" data-visual="icon" aria-hidden="true"><span class="icon block w-40 h-40"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-wrench"/></svg></span></span>
+          <div class="min-w-0 pt-6">
+            <p class="m-0 text-p-body font-semibold text-white">Fix faster</p>
+            <p class="mt-6 mb-0 text-p-small text-slate-400">Root cause and OEM procedure in one answer.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-28">
+          <span class="icon-tile inline-flex shrink-0 items-center justify-center w-76 h-76 rounded-[calc(var(--spacing)*20)] bg-indigo-400/10 ring-1 ring-indigo-300/25 text-indigo-300" data-visual="icon" aria-hidden="true"><span class="icon block w-40 h-40"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><use href="#l-battery-charging"/></svg></span></span>
+          <div class="min-w-0 pt-6">
+            <p class="m-0 text-p-body font-semibold text-white">Cut energy cost</p>
+            <p class="mt-6 mb-0 text-p-small text-slate-400">Same heat, bought in the cheapest hours.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+<div class="deck-progress" role="progressbar" aria-label="Deck progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1"><span data-progress></span></div>
+<nav class="deck-ui" aria-label="Slide controls">
+  <button type="button" data-go="prev" aria-label="Previous slide" title="Previous (Left arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+  <span data-counter aria-live="polite">1 / 9</span>
+  <button type="button" data-go="next" aria-label="Next slide" title="Next (Right arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" data-go="fullscreen" aria-label="Enter full screen" title="Full screen (F)"><svg data-fs-enter viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg data-fs-exit viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button>
+  <button type="button" data-go="overview" aria-label="Overview of all slides" title="Overview (O)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></button>
+  <button type="button" data-go="help" aria-label="Keyboard shortcuts" title="Shortcuts (?)">?</button>
+</nav>
+<div class="help" role="dialog" aria-label="Keyboard shortcuts"><div>
+  <h2>Keyboard shortcuts</h2>
+  <div><kbd>&#8594;</kbd>Next slide (also Space, Page Down)</div>
+  <div><kbd>&#8592;</kbd>Previous slide (also Page Up)</div>
+  <div><kbd>Home</kbd>First slide &nbsp; <kbd>End</kbd>Last slide</div>
+  <div><kbd>7</kbd><kbd>Enter</kbd>Go to slide 7</div>
+  <div><kbd>O</kbd>Overview of all slides</div>
+  <div>In overview: Left/Right select a slide; Up/Down select one row.</div>
+  <div><kbd>Enter</kbd>Open selected slide. Click to select; double click to open.</div>
+  <div>Use Thumbnail size to enlarge or shrink the grid.</div>
+  <div><kbd>F</kbd>Full screen (Esc exits)</div>
+  <div><kbd>?</kbd>Show or hide this help</div>
+  <div class="hint">Print or save as PDF for one slide per page.</div>
+</div></div>
+<script>/* Slide runtime. Inline only, no network. Presenter may remember a folder handle. */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  if (!slides.length) return;
+  var ui = document.querySelector(".deck-ui");
+  var counter = document.querySelector("[data-counter]");
+  var progress = document.querySelector("[data-progress]");
+  var progressBar = document.querySelector(".deck-progress");
+  var prevBtn = document.querySelector('.deck-ui [data-go="prev"]');
+  var nextBtn = document.querySelector('.deck-ui [data-go="next"]');
+  var fsBtn = document.querySelector('.deck-ui [data-go="fullscreen"]');
+  var help = document.querySelector(".help");
+  var cur = 0;
+  var typed = "";
+  var idleTimer = null;
+  var notesOpen = false;
+  var started = null;
+
+  function clamp(i) { return Math.max(0, Math.min(slides.length - 1, i)); }
+
+  function show(i, fromHash) {
+    
+    cur = clamp(i);
+    slides.forEach(function (s, k) {
+      var on = k === cur;
+      s.classList.toggle("is-current", on);
+      s.setAttribute("aria-hidden", on || root.classList.contains("overview") ? "false" : "true");
+    });
+    if (counter) counter.textContent = (cur + 1) + " / " + slides.length;
+    if (progress) progress.style.width = (slides.length > 1 ? (cur / (slides.length - 1)) * 100 : 100) + "%";
+    if (progressBar) progressBar.setAttribute("aria-valuenow", String(cur + 1));
+    if (prevBtn) prevBtn.disabled = cur === 0;
+    if (nextBtn) nextBtn.disabled = cur === slides.length - 1;
+    if (!fromHash) {
+      try { history.replaceState(null, "", "#" + (cur + 1)); } catch (e) { /* sandboxed */ }
+    }
+    if (started === null && cur > 0) started = Date.now();
+    renderNotes();
+    if (root.classList.contains("overview")) paintSelection(false);
+  }
+
+  function fromHash() {
+    var n = parseInt((location.hash || "").replace(/[^0-9]/g, ""), 10);
+    return isNaN(n) ? 0 : n - 1;
+  }
+
+  function toggleOverview(force) {
+    var on = typeof force === "boolean" ? force : !root.classList.contains("overview");
+    root.classList.toggle("overview", on);
+    if (on) selectedId = slides[cur].getAttribute("data-id");
+    typed = "";
+    syncOverview();
+    wake();
+  }
+
+  function fullscreen() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (root.requestFullscreen) root.requestFullscreen();
+    } catch (e) { /* not permitted here */ }
+  }
+
+  function onFullscreen() {
+    var on = !!document.fullscreenElement;
+    root.classList.toggle("is-fullscreen", on);
+    if (fsBtn) {
+      fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen");
+      fsBtn.setAttribute("title", on ? "Exit full screen (F or Esc)" : "Full screen (F)");
+    }
+  }
+  document.addEventListener("fullscreenchange", onFullscreen);
+  if (fsBtn && !(document.fullscreenEnabled && root.requestFullscreen)) fsBtn.style.display = "none";
+
+  function wake() {
+    if (!ui) return;
+    ui.classList.remove("idle");
+    clearTimeout(idleTimer);
+    if (!root.classList.contains("overview")) idleTimer = setTimeout(function () { ui.classList.add("idle"); }, 2500);
+  }
+
+  var renderNotes = function () {};
+  
+
+    /* Overview selection is independent of the slide being presented. */
+  var selectedId = slides[cur].getAttribute('data-id');
+  var overviewBar = document.querySelector('[data-overview-bar]');
+  var thumbnailSize = 100;
+  function selectedIndex() { return slides.findIndex(function (slide) { return slide.getAttribute('data-id') === selectedId; }); }
+  function paintSelection(focus) {
+    var index = selectedIndex();
+    slides.forEach(function (slide, position) {
+      slide.classList.toggle('is-selected', position === index);
+      slide.tabIndex = position === index ? 0 : -1;
+      slide.setAttribute('aria-hidden', 'false');
+    });
+    var label = document.querySelector('[data-selection]');
+    if (label) label.textContent = 'Selected ' + (index + 1) + ' of ' + slides.length;
+    if (prevBtn) prevBtn.disabled = index <= 0;
+    if (nextBtn) nextBtn.disabled = index >= slides.length - 1;
+    if (typeof updateSortControls === 'function') updateSortControls();
+    if (focus && slides[index]) slides[index].focus({ preventScroll: true });
+  }
+  function revealSelection() {
+    if (!root.classList.contains('overview')) return;
+    var slide = slides[selectedIndex()];
+    if (!slide) return;
+    var rectangle = slide.getBoundingClientRect();
+    var top = overviewBar.getBoundingClientRect().bottom + 24;
+    if (rectangle.top < top) window.scrollBy(0, rectangle.top - top);
+    else if (rectangle.bottom > window.innerHeight - 90) window.scrollBy(0, rectangle.bottom - window.innerHeight + 90);
+  }
+  function selectSlide(index, focus) {
+    selectedId = slides[clamp(index)].getAttribute('data-id');
+    paintSelection(focus);
+    revealSelection();
+  }
+  function syncOverview() {
+    var on = root.classList.contains('overview');
+    overviewBar.hidden = !on;
+    slides.forEach(function (slide, index) {
+      slide.classList.remove('is-selected');
+      slide.tabIndex = -1;
+      slide.setAttribute('aria-hidden', on || index === cur ? 'false' : 'true');
+      slide.querySelectorAll('a,button,input,select,textarea,[tabindex]').forEach(function (control) {
+        if (on) {
+          if (!control.hasAttribute('data-overview-tab')) control.setAttribute('data-overview-tab', control.getAttribute('tabindex') || '');
+          control.tabIndex = -1;
+        } else if (control.hasAttribute('data-overview-tab')) {
+          var previous = control.getAttribute('data-overview-tab');
+          if (previous) control.setAttribute('tabindex', previous); else control.removeAttribute('tabindex');
+          control.removeAttribute('data-overview-tab');
+        }
+      });
+      
+    });
+    if (on) { sizeOverviewBar(); setThumbnailSize(thumbnailSize); paintSelection(true); requestAnimationFrame(revealSelection); }
+    else {
+      if (prevBtn) prevBtn.disabled = cur === 0;
+      if (nextBtn) nextBtn.disabled = cur === slides.length - 1;
+      slides[cur].focus({ preventScroll: true });
+    }
+  }
+  function openSelected() {
+    var index = selectedIndex();
+    toggleOverview(false);
+    show(index);
+    slides[cur].focus({ preventScroll: true });
+  }
+  function gridColumns() {
+    if (slides.length === 1) return 1;
+    var top = slides[0].getBoundingClientRect().top;
+    var count = 0;
+    while (count < slides.length && Math.abs(slides[count].getBoundingClientRect().top - top) < 2) count++;
+    return Math.max(1, count);
+  }
+  function overviewKey(event) {
+    if (!root.classList.contains('overview') || (help && help.classList.contains('open'))) return false;
+    if (event.metaKey || event.ctrlKey || event.altKey) return false;
+    var index = selectedIndex(), target = index, key = event.key;
+    if (/^[0-9]$/.test(key)) { typed += key; return true; }
+    if (key === 'Enter') {
+      event.preventDefault();
+      if (typed) selectSlide(parseInt(typed, 10) - 1, false);
+      typed = ''; openSelected(); return true;
+    }
+    typed = '';
+    if (key === 'ArrowLeft' || key === 'PageUp') target--;
+    else if (key === 'ArrowRight' || key === 'PageDown' || key === ' ') target++;
+    else if (key === 'ArrowUp') { if (index - gridColumns() >= 0) target -= gridColumns(); }
+    else if (key === 'ArrowDown') { if (index + gridColumns() < slides.length) target += gridColumns(); }
+    else if (key === 'Home') target = 0;
+    else if (key === 'End') target = slides.length - 1;
+    else return false;
+    event.preventDefault(); selectSlide(target, true); return true;
+  }
+  function sizeOverviewBar() {
+    if (root.classList.contains('overview')) root.style.setProperty('--overview-toolbar-height', overviewBar.offsetHeight + 'px');
+  }
+  function setThumbnailSize(value) {
+    thumbnailSize = Math.max(50, Math.min(200, Number(value) || 100));
+    var deckElement = document.querySelector('.deck');
+    var deckStyle = getComputedStyle(deckElement);
+    var available = deckElement.clientWidth - parseFloat(deckStyle.paddingLeft) - parseFloat(deckStyle.paddingRight);
+    // Fit the full size range on narrow screens without dead clicks at the width cap.
+    var baseline = Math.min(320, available / 2);
+    root.style.setProperty('--thumbnail-width', (baseline * thumbnailSize / 100) + 'px');
+    document.querySelector('[data-thumbnail-size]').value = thumbnailSize;
+    document.querySelector('[data-thumbnail-percent]').textContent = thumbnailSize + '%';
+    document.querySelector('[data-overview="smaller"]').disabled = thumbnailSize === 50;
+    document.querySelector('[data-overview="larger"]').disabled = thumbnailSize === 200;
+    requestAnimationFrame(revealSelection);
+  }
+  overviewBar.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-overview]');
+    if (!button) return;
+    var action = button.getAttribute('data-overview');
+    if (action === 'open') openSelected();
+    else if (action === 'reset') setThumbnailSize(100);
+    else if (action === 'smaller') setThumbnailSize(thumbnailSize - 10);
+    else if (action === 'larger') setThumbnailSize(thumbnailSize + 10);
+  });
+  document.querySelector('[data-thumbnail-size]').addEventListener('input', function (event) { setThumbnailSize(event.target.value); });
+  window.addEventListener('resize', function () {
+    sizeOverviewBar();
+    if (root.classList.contains('overview')) setThumbnailSize(thumbnailSize);
+  });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(sizeOverviewBar).observe(overviewBar);
+
+
+  function onKey(e) {
+    var mainDocument = !e.target || e.target.ownerDocument === document;
+    if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if (e.target && e.target.closest && e.target.closest('button,a') && (e.key === 'Enter' || e.key === ' ')) return;
+    if (mainDocument && overviewKey(e)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    wake();
+    if (help && help.classList.contains("open") && k !== "?") { if (k === "Escape") help.classList.remove("open"); return; }
+    if (/^[0-9]$/.test(k)) { typed += k; return; }
+    if (k === "Enter" && typed) { show(parseInt(typed, 10) - 1); typed = ""; toggleOverview(false); return; }
+    typed = "";
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "ArrowDown") { e.preventDefault(); show(cur + 1); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "ArrowUp" || k === "Backspace") { e.preventDefault(); show(cur - 1); }
+    else if (k === "Home") show(0);
+    else if (k === "End") show(slides.length - 1);
+    else if (k === "f" || k === "F") fullscreen();
+    else if (k === "o" || k === "O" || (k === "Escape" && root.classList.contains("overview"))) toggleOverview();
+    else if (k === "?") { if (help) help.classList.toggle("open"); }
+    
+  }
+  document.addEventListener("keydown", onKey);
+
+  slides.forEach(function (slide) {
+    slide.addEventListener("click", function (event) {
+      if (root.classList.contains("overview")) {
+        event.preventDefault();
+        selectSlide(slides.indexOf(slide), true);
+      }
+    });
+    slide.addEventListener("dblclick", function (event) {
+      if (root.classList.contains("overview")) { event.preventDefault(); openSelected(); }
+    });
+  });
+
+  document.querySelectorAll("[data-go]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var a = b.getAttribute("data-go");
+      if (a === "prev") root.classList.contains('overview') ? selectSlide(selectedIndex() - 1, true) : show(cur - 1);
+      else if (a === "next") root.classList.contains('overview') ? selectSlide(selectedIndex() + 1, true) : show(cur + 1);
+      else if (a === "overview") toggleOverview();
+      else if (a === "fullscreen") fullscreen();
+      else if (a === "help" && help) help.classList.toggle("open");
+      
+    });
+  });
+
+  var tx = null;
+  document.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (tx === null || root.classList.contains('overview')) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  }, { passive: true });
+
+  document.addEventListener("mousemove", wake);
+  window.addEventListener("hashchange", function () { show(fromHash(), true); });
+
+  window.SFDeck = { go: function (i) { show(i); }, count: slides.length, current: function () { return cur; } };
+  show(fromHash(), true);
+  wake();
+})();
+</script>
+</body>
+</html>
