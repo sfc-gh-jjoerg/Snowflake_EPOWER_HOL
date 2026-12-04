@@ -1,0 +1,32 @@
+name: epower_eis_analytics
+version: '1.0.0'
+
+profile: default
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+# All EIS objects live in EPOWER_DEMO.EIS_GOLD. Every daily run rebuilds the
+# synthetic data as a rolling 60-day window anchored to CURRENT_DATE(), so the
+# planted demo stories (e.g. the Klinikum CHP-2 degradation) stay current.
+seeds:
+  epower_eis_analytics:
+    +schema: EIS_GOLD
+    +tags: ['eis']
+
+models:
+  epower_eis_analytics:
+    +schema: EIS_GOLD
+    +tags: ['eis']
+    +persist_docs:
+      relation: true
+    master:
+      +materialized: table
+    operations:
+      +materialized: table
+    business:
+      +materialized: view
+    semantic:
+      +tags: ['eis', 'semantic']

@@ -14,10 +14,11 @@
 | # | Prüfpunkt | Wie |
 |---|---|---|
 | 1 | Modul 1 und Modul 7 sind aufgesetzt | `eis_setup.ipynb` lief ohne Fehler |
-| 2 | Erwartete Antworten kennen | Notebook-Zelle **Story Check** (Abschnitt 9) ausführen und die Zahlen notieren |
-| 3 | Strompreise für morgen sind geladen | Ab ca. 17:00 MEZ automatisch. Früher (nach 13:00 MEZ): `CALL EPOWER_DEMO.EPOWER_OPS.FETCH_DAY_AHEAD_PRICES(CURRENT_DATE() + 1);` |
-| 4 | Agent ist in CoWork sichtbar | CoWork öffnen → Agent **EIS Operations** auswählen |
-| 5 | Eine Testfrage stellen | Damit Warehouse und Agent „warm" sind |
+| 2 | EIS-Daten sind aktuell | Der Task `TASK_DAILY_EIS_REFRESH` baut die Daten täglich nach Modul 1 neu. Prüfen: `SELECT MAX(day) FROM EPOWER_DEMO.EIS_GOLD.EIS_SITE_DISPATCH_HOURLY;` = gestern. Sonst: `EXECUTE DBT PROJECT EPOWER_DEMO.EIS_GOLD.EIS_ANALYTICS_PROJECT ARGS = 'build';` |
+| 3 | Erwartete Antworten kennen | Notebook-Zelle **Story Check** (Abschnitt 9) ausführen und die Zahlen notieren |
+| 4 | Strompreise für morgen sind geladen | Ab ca. 17:00 MEZ automatisch. Früher (nach 13:00 MEZ): `CALL EPOWER_DEMO.EPOWER_OPS.FETCH_DAY_AHEAD_PRICES(CURRENT_DATE() + 1);` |
+| 5 | Agent ist in CoWork sichtbar | CoWork öffnen → Agent **EIS Operations** auswählen |
+| 6 | Eine Testfrage stellen | Damit Warehouse und Agent „warm" sind |
 
 ---
 

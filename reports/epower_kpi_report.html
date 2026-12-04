@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="snowflake-source" content="cortex-agent-authored" />
+  <title>EPOWER KPI Report (demo)</title>
+  <script type="application/json" id="snowflake-report-metadata">
+  {
+    "schemaVersion": 1,
+    "generated": "2026-12-04",
+    "intent": "EPOWER demo KPI report: revenue split between recurring energy supply and one-off device sales, device ownership by acquisition channel, VPP fleet and service KPIs",
+    "dataSources": [
+      { "type": "table", "name": "EPOWER_DEMO.EPOWER_GOLD.SALES_FACT" },
+      { "type": "table", "name": "EPOWER_DEMO.EPOWER_GOLD.BILLING_HISTORY" },
+      { "type": "table", "name": "EPOWER_DEMO.EPOWER_GOLD.CUSTOMER_PRODUCTS" },
+      { "type": "table", "name": "EPOWER_DEMO.EPOWER_BRONZE.EPULSE_DEVICES" },
+      { "type": "table", "name": "EPOWER_DEMO.EPOWER_GOLD.SERVICE_LOGS" }
+    ],
+    "sections": [
+      { "id": "kpi-overview", "title": "2025 at a glance",
+        "dataSources": [
+          { "type": "query", "warehouse": "EPOWER_COMPUTE", "sql": "SELECT (SELECT COUNT(*) FROM EPOWER_DEMO.EPOWER_BRONZE.EPULSE_DEVICES) AS vpp_devices, (SELECT COUNT_IF(is_vpp_enrolled) FROM EPOWER_DEMO.EPOWER_BRONZE.EPULSE_DEVICES) AS vpp_enrolled_batteries, (SELECT COUNT(*) FROM EPOWER_DEMO.EPOWER_GOLD.SERVICE_LOGS WHERE log_date >= DATEADD(DAY, -365, CURRENT_DATE())) AS tickets_12m, (SELECT ROUND(COUNT_IF(sentiment = 'Negativ') / COUNT(*) * 100, 1) FROM EPOWER_DEMO.EPOWER_GOLD.SERVICE_LOGS WHERE log_date >= DATEADD(DAY, -365, CURRENT_DATE())) AS negative_pct_12m" }
+        ],
+        "producerNotes": "Revenue tiles use the 2025 row of the revenue-by-year query. Fleet and service tiles use the query above, run on 2026-12-04." },
+      { "id": "revenue-by-year", "title": "Revenue by year",
+        "dataSources": [
+          { "type": "query", "warehouse": "EPOWER_COMPUTE", "sql": "WITH dev AS (SELECT YEAR(date) AS yr, SUM(IFF(product_key IN (6, 7, 8, 9, 10, 12, 13, 14), amount, 0)) AS device_eur FROM EPOWER_DEMO.EPOWER_GOLD.SALES_FACT WHERE YEAR(date) BETWEEN 2023 AND 2026 GROUP BY 1), bill AS (SELECT YEAR(billing_date) AS yr, SUM(IFF(billing_type = 'Electricity', amount, 0)) AS electricity_eur, SUM(IFF(billing_type = 'Gas', amount, 0)) AS gas_eur, SUM(IFF(billing_type = 'Heat Pump Electricity', amount, 0)) AS hp_tariff_eur FROM EPOWER_DEMO.EPOWER_GOLD.BILLING_HISTORY WHERE YEAR(billing_date) BETWEEN 2023 AND 2026 GROUP BY 1) SELECT d.yr, ROUND(d.device_eur / 1e6, 1) AS device_sales_m, ROUND(b.electricity_eur / 1e6, 1) AS electricity_m, ROUND(b.gas_eur / 1e6, 1) AS gas_m, ROUND(b.hp_tariff_eur / 1e6, 1) AS hp_tariff_m FROM dev d JOIN bill b ON b.yr = d.yr ORDER BY d.yr" }
+        ],
+        "producerNotes": "Values in EUR million, inlined from the query. 2026 covers billing through November and sales through 2026-12-03. Tariff contract values in SALES_FACT are excluded to avoid double counting with billing." },
+      { "id": "device-ownership", "title": "Device owners by acquisition channel",
+        "dataSources": [
+          { "type": "query", "warehouse": "EPOWER_COMPUTE", "sql": "SELECT CASE WHEN category_name = 'Solar & Storage' THEN 'Solar' WHEN category_name = 'Heat Pumps' THEN 'Heat pump' ELSE 'Wallbox' END AS device, COUNT_IF(acquisition_channel = 'EPOWER') AS sold_by_epower, COUNT_IF(acquisition_channel = 'Customer-owned') AS customer_owned, COUNT(*) AS owners FROM EPOWER_DEMO.EPOWER_GOLD.CUSTOMER_PRODUCTS WHERE category_name IN ('Solar & Storage', 'Heat Pumps') OR product_key IN (13, 14) GROUP BY 1 ORDER BY owners DESC" }
+        ],
+        "producerNotes": "Counts inlined from the query above. Customer-owned devices were already installed when the customer joined EPOWER and have no sale." }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: light dark; --accent: #29b5e8; }
+    body {
+      font-family: -apple-system, system-ui, "Segoe UI", sans-serif;
+      max-width: 960px; width: 100%; box-sizing: border-box;
+      margin: 0 auto; padding: clamp(16px, 4vw, 28px);
+      color: light-dark(#1f2937, #e5e7eb);
+      background: light-dark(#ffffff, #0f172a);
+      line-height: 1.5;
+    }
+    h1, h2, h3 { color: light-dark(#0f172a, #f1f5f9); }
+    h1 { margin: 0 0 4px; font-size: clamp(22px, 4vw, 30px); }
+    h2 { margin: 36px 0 6px; font-size: 20px; }
+    .subtitle { margin: 0 0 4px; color: light-dark(#6b7280, #9ca3af); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+             background: light-dark(#fef3c7, #422006); color: light-dark(#92400e, #fcd34d); }
+    .lead { margin: 8px 0 0; }
+    img, svg { max-width: 100%; height: auto; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
+    .kpi { border: 1px solid light-dark(#e5e7eb, #334155); border-radius: 10px; padding: 14px 16px;
+           background: light-dark(#f9fafb, #111827); }
+    .kpi .label { font-size: 13px; color: light-dark(#6b7280, #9ca3af); }
+    .kpi .value { font-size: 26px; font-weight: 700; color: light-dark(#0f172a, #f8fafc); margin-top: 2px; }
+    .kpi .note { font-size: 12px; color: light-dark(#6b7280, #9ca3af); margin-top: 2px; }
+
+    .chart-box { position: relative; width: 100%; height: 320px; }
+    .chart-box > canvas { width: 100% !important; height: 100% !important; }
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { border: 1px solid light-dark(#d1d5db, #374151); padding: 6px 10px; text-align: left; }
+    td.num, th.num { text-align: right; }
+    th { background: light-dark(#f3f4f6, #1f2937); font-weight: 600; }
+
+    .chart-card { position: relative; margin: 28px 0 8px; border-top: 1px solid light-dark(#e5e7eb, #374151); }
+    .chart-card-tools {
+      position: absolute; top: -13px; right: 12px; z-index: 2;
+      display: flex; gap: 2px; align-items: center; height: 26px; padding: 0 6px;
+      border: 1px solid transparent; border-radius: 999px;
+      background: Canvas; box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      opacity: 0; pointer-events: none; transition: opacity .15s, border-color .15s;
+    }
+    .chart-card:hover .chart-card-tools, .chart-card:focus-within .chart-card-tools {
+      opacity: 1; pointer-events: auto; border-color: light-dark(#d1d5db, #374151);
+    }
+    @media (hover: none) { .chart-card-tools { opacity: 1; pointer-events: auto; border-color: light-dark(#d1d5db, #374151); } }
+    .chart-card-tools button {
+      padding: 4px 9px; border: 0; border-bottom: 2px solid transparent; background: none;
+      color: light-dark(#6b7280, #9ca3af); font: inherit; font-size: 12px; font-weight: 500; line-height: 14px; cursor: pointer; white-space: nowrap;
+    }
+    .chart-card-tools button:hover, .chart-card-tools button.active { color: CanvasText; }
+    .chart-card-tools button.active { border-bottom-color: var(--accent); }
+    .chart-card-tools button:focus-visible, .cc-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .cc-panel { display: none; height: 320px; overflow: auto; padding-top: 10px; box-sizing: border-box; }
+    .cc-panel.active { display: block; animation: fade-in .3s ease; }
+    @keyframes fade-in { from { opacity: 0; } }
+    .cc-panel .chart-box { height: 100%; }
+    .cc-panel pre { margin: 0; padding: 16px; border: 1px solid light-dark(#d1d5db, #374151); border-radius: 5px; background: light-dark(#f9fafb, #111827); font: 12px/1.6 ui-monospace, Menlo, monospace; overflow: auto; white-space: pre-wrap; }
+    .cc-sql { position: relative; }
+    .cc-copy { position: absolute; top: 8px; right: 8px; padding: 3px 10px; border: 1px solid light-dark(#d1d5db, #374151); border-radius: 4px; background: Canvas; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+    .cc-info p { margin: 0 0 9px; font-size: 14px; }
+    .cc-status { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: light-dark(#6b7280, #9ca3af); }
+    @media (max-width: 500px) { .chart-card-tools { right: 0; gap: 0; padding: 0 2px; } .chart-card-tools button { padding: 4px 6px; font-size: 11px; } }
+
+    .footnote { margin-top: 36px; font-size: 13px; color: light-dark(#6b7280, #9ca3af); }
+  </style>
+</head>
+<body>
+
+  <h1>EPOWER KPI Report</h1>
+  <p class="subtitle">Revenue, device ownership and VPP fleet &middot; data as of 4 December 2026 &middot; <span class="badge">Demo data</span></p>
+  <p class="lead">EPOWER earned about <strong>&euro;94.5M in 2025</strong>. Recurring energy supply brought in <strong>&euro;57.5M (61%)</strong> and one-off device sales <strong>&euro;37.0M (39%)</strong>. Device sales grew from &euro;27.6M in 2023 and have levelled off at about &euro;37&ndash;39M a year.</p>
+
+  <section id="kpi-overview">
+    <h2>2025 at a glance</h2>
+    <div class="kpis">
+      <div class="kpi" id="kpi-total-revenue">
+        <div class="label">Total revenue 2025</div>
+        <div class="value">&euro;94.5M</div>
+        <div class="note">Billed energy + device sales</div>
+      </div>
+      <div class="kpi" id="kpi-energy-supply">
+        <div class="label">Recurring energy supply</div>
+        <div class="value">&euro;57.5M</div>
+        <div class="note">Electricity, gas, heat pump tariff</div>
+      </div>
+      <div class="kpi" id="kpi-device-sales">
+        <div class="label">One-off device sales</div>
+        <div class="value">&euro;37.0M</div>
+        <div class="note">Solar, heat pumps, wallboxes, energy managers</div>
+      </div>
+      <div class="kpi" id="kpi-vpp-batteries">
+        <div class="label">VPP-enrolled batteries</div>
+        <div class="value">2,400</div>
+        <div class="note">of 6,244 connected devices</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="revenue-by-year">
+    <h2>Revenue by year</h2>
+    <p>Recurring billing is the larger and steadier part of revenue. The heat pump tariff grows as more customers switch from gas to heat pumps.</p>
+    <div class="chart-card">
+      <div class="chart-card-tools" role="group" aria-label="Revenue chart views">
+        <button type="button" class="active" data-view="chart" aria-pressed="true">Chart</button>
+        <button type="button" data-view="sql" aria-pressed="false">SQL</button>
+        <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+        <button type="button" data-view="info" aria-pressed="false">Info</button>
+      </div>
+      <div class="cc-panel active" data-panel="chart"><div class="chart-box"><canvas id="revenue-by-year-chart" aria-label="Stacked bar chart of revenue by year"></canvas></div></div>
+      <div class="cc-panel" data-panel="sql">
+        <div class="cc-sql"><button type="button" class="cc-copy">Copy</button>
+<pre><code>WITH dev AS (
+  SELECT YEAR(date) AS yr,
+         SUM(IFF(product_key IN (6, 7, 8, 9, 10, 12, 13, 14), amount, 0)) AS device_eur
+  FROM EPOWER_DEMO.EPOWER_GOLD.SALES_FACT
+  WHERE YEAR(date) BETWEEN 2023 AND 2026
+  GROUP BY 1
+), bill AS (
+  SELECT YEAR(billing_date) AS yr,
+         SUM(IFF(billing_type = 'Electricity', amount, 0)) AS electricity_eur,
+         SUM(IFF(billing_type = 'Gas', amount, 0)) AS gas_eur,
+         SUM(IFF(billing_type = 'Heat Pump Electricity', amount, 0)) AS hp_tariff_eur
+  FROM EPOWER_DEMO.EPOWER_GOLD.BILLING_HISTORY
+  WHERE YEAR(billing_date) BETWEEN 2023 AND 2026
+  GROUP BY 1
+)
+SELECT d.yr,
+       ROUND(d.device_eur / 1e6, 1) AS device_sales_m,
+       ROUND(b.electricity_eur / 1e6, 1) AS electricity_m,
+       ROUND(b.gas_eur / 1e6, 1) AS gas_m,
+       ROUND(b.hp_tariff_eur / 1e6, 1) AS hp_tariff_m
+FROM dev d JOIN bill b ON b.yr = d.yr
+ORDER BY d.yr</code></pre></div>
+      </div>
+      <div class="cc-panel" data-panel="preview">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Year</th><th class="num">Device sales (&euro;M)</th><th class="num">Electricity (&euro;M)</th><th class="num">Gas (&euro;M)</th><th class="num">Heat pump tariff (&euro;M)</th></tr></thead>
+          <tbody>
+            <tr><td>2023</td><td class="num">27.6</td><td class="num">34.0</td><td class="num">10.2</td><td class="num">0.4</td></tr>
+            <tr><td>2024</td><td class="num">37.4</td><td class="num">38.1</td><td class="num">11.2</td><td class="num">1.3</td></tr>
+            <tr><td>2025</td><td class="num">37.0</td><td class="num">42.9</td><td class="num">12.4</td><td class="num">2.3</td></tr>
+            <tr><td>2026</td><td class="num">38.6</td><td class="num">42.1</td><td class="num">11.3</td><td class="num">2.7</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="cc-panel cc-info" data-panel="info">
+        <p><strong>What this shows:</strong> Yearly revenue in &euro; million, split into one-off device sales and the three recurring billing types.</p>
+        <p><strong>Sources:</strong> Device sales from EPOWER_DEMO.EPOWER_GOLD.SALES_FACT (solar, heat pumps, wallboxes, home energy managers). Billing from EPOWER_DEMO.EPOWER_GOLD.BILLING_HISTORY.</p>
+        <p><strong>How it was derived:</strong> Device amounts are summed by sale date; bills by billing date. Tariff contract values in SALES_FACT are left out, so the same tariff is not counted twice.</p>
+        <p><strong>Caveat:</strong> 2026 billing runs through November and sales through 3 December, so the year is not complete. All figures are synthetic demo data.</p>
+      </div>
+      <p class="cc-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="device-ownership">
+    <h2>Device owners by acquisition channel</h2>
+    <p>Each customer buys each device at most once. About 40% of device owners brought their own system when they joined EPOWER &mdash; they still feed the VPP, but generate no sales revenue.</p>
+    <div class="chart-card">
+      <div class="chart-card-tools" role="group" aria-label="Device ownership chart views">
+        <button type="button" class="active" data-view="chart" aria-pressed="true">Chart</button>
+        <button type="button" data-view="sql" aria-pressed="false">SQL</button>
+        <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+        <button type="button" data-view="info" aria-pressed="false">Info</button>
+      </div>
+      <div class="cc-panel active" data-panel="chart"><div class="chart-box"><canvas id="device-ownership-chart" aria-label="Horizontal stacked bar chart of device owners by channel"></canvas></div></div>
+      <div class="cc-panel" data-panel="sql">
+        <div class="cc-sql"><button type="button" class="cc-copy">Copy</button>
+<pre><code>SELECT CASE WHEN category_name = 'Solar &amp; Storage' THEN 'Solar'
+            WHEN category_name = 'Heat Pumps' THEN 'Heat pump'
+            ELSE 'Wallbox' END AS device,
+       COUNT_IF(acquisition_channel = 'EPOWER') AS sold_by_epower,
+       COUNT_IF(acquisition_channel = 'Customer-owned') AS customer_owned,
+       COUNT(*) AS owners
+FROM EPOWER_DEMO.EPOWER_GOLD.CUSTOMER_PRODUCTS
+WHERE category_name IN ('Solar &amp; Storage', 'Heat Pumps') OR product_key IN (13, 14)
+GROUP BY 1
+ORDER BY owners DESC</code></pre></div>
+      </div>
+      <div class="cc-panel" data-panel="preview">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Device</th><th class="num">Sold by EPOWER</th><th class="num">Customer-owned</th><th class="num">Owners</th></tr></thead>
+          <tbody>
+            <tr><td>Solar</td><td class="num">3,078</td><td class="num">2,052</td><td class="num">5,130</td></tr>
+            <tr><td>Heat pump</td><td class="num">1,562</td><td class="num">1,278</td><td class="num">2,840</td></tr>
+            <tr><td>Wallbox</td><td class="num">1,200</td><td class="num">800</td><td class="num">2,000</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="cc-panel cc-info" data-panel="info">
+        <p><strong>What this shows:</strong> How many of EPOWER's 20,000 customers own each device, and whether EPOWER sold it or the customer already owned it.</p>
+        <p><strong>Source:</strong> EPOWER_DEMO.EPOWER_GOLD.CUSTOMER_PRODUCTS, column ACQUISITION_CHANNEL.</p>
+        <p><strong>How it was derived:</strong> One row per customer and product. Wallbox covers the 11 kW and 22 kW models.</p>
+        <p><strong>Caveat:</strong> Includes the 5% of ownership records marked inactive. All figures are synthetic demo data.</p>
+      </div>
+      <p class="cc-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="fleet-and-service">
+    <h2>VPP fleet and service</h2>
+    <div class="table-wrap">
+      <table id="fleet-and-service-table">
+        <thead><tr><th>Metric</th><th class="num">Value</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>Connected VPP devices</td><td class="num">6,244</td><td>Customers with solar, battery or heat pump</td></tr>
+          <tr><td>VPP-enrolled batteries</td><td class="num">2,400</td><td>Charge when prices are low, discharge when high</td></tr>
+          <tr><td>Service tickets (last 12 months)</td><td class="num">3,334</td><td>All channels</td></tr>
+          <tr><td>Negative sentiment (last 12 months)</td><td class="num">47.4%</td><td>Share of tickets rated negative</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="footnote">Synthetic data from the EPOWER Energy Intelligence demo (EPOWER_DEMO database). Revenue excludes EPOWER's share of VPP arbitrage.</p>
+
+  <script src="/libs/chart.js@4.4.4/chart.umd.js"></script>
+  <script>
+    (function () {
+      const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const text = dark ? '#e5e7eb' : '#374151';
+      const grid = dark ? 'rgba(148,163,184,0.18)' : 'rgba(107,114,128,0.15)';
+      Chart.defaults.color = text;
+      Chart.defaults.font.family = '-apple-system, system-ui, "Segoe UI", sans-serif';
+
+      const euro = function (v) { return '\u20ac' + v.toFixed(1) + 'M'; };
+
+      new Chart(document.getElementById('revenue-by-year-chart'), {
+        type: 'bar',
+        data: {
+          labels: ['2023', '2024', '2025', '2026*'],
+          datasets: [
+            { label: 'Electricity', data: [34.0, 38.1, 42.9, 42.1], backgroundColor: '#29b5e8', stack: 'r' },
+            { label: 'Gas', data: [10.2, 11.2, 12.4, 11.3], backgroundColor: '#94a3b8', stack: 'r' },
+            { label: 'Heat pump tariff', data: [0.4, 1.3, 2.3, 2.7], backgroundColor: '#22c55e', stack: 'r' },
+            { label: 'Device sales', data: [27.6, 37.4, 37.0, 38.6], backgroundColor: '#f59e0b', stack: 'r' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + euro(c.parsed.y); } } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, grid: { color: grid }, title: { display: true, text: '\u20ac million' } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('device-ownership-chart'), {
+        type: 'bar',
+        data: {
+          labels: ['Solar', 'Heat pump', 'Wallbox'],
+          datasets: [
+            { label: 'Sold by EPOWER', data: [3078, 1562, 1200], backgroundColor: '#29b5e8' },
+            { label: 'Customer-owned', data: [2052, 1278, 800], backgroundColor: '#94a3b8' }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            x: { stacked: true, grid: { color: grid }, title: { display: true, text: 'Customers' } },
+            y: { stacked: true, grid: { display: false } }
+          }
+        }
+      });
+
+      // Wires up every .chart-card on the page.
+      document.querySelectorAll('.chart-card').forEach(function (card) {
+        const buttons = card.querySelectorAll('[data-view]');
+        const status = card.querySelector('.cc-status');
+        buttons.forEach(function (button) {
+          button.addEventListener('click', function () {
+            buttons.forEach(function (b) {
+              b.classList.toggle('active', b === button);
+              b.setAttribute('aria-pressed', String(b === button));
+            });
+            card.querySelectorAll('.cc-panel').forEach(function (panel) {
+              panel.classList.toggle('active', panel.dataset.panel === button.dataset.view);
+            });
+            status.textContent = '';
+          });
+        });
+        const copy = card.querySelector('.cc-copy');
+        if (copy) copy.addEventListener('click', function () {
+          const declined = function () { status.textContent = 'SQL was not copied. Select it and copy it manually.'; };
+          status.textContent = 'Confirm the copy in the dialog\u2026';
+          try {
+            navigator.clipboard.writeText(card.querySelector('.cc-sql code').textContent)
+              .then(function () { status.textContent = 'SQL copied.'; }, declined);
+          } catch (e) { declined(); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

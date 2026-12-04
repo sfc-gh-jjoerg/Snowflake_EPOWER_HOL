@@ -115,7 +115,7 @@ Use [`demo_flow.md`](demo_flow.md) as your guided demo script (12 questions, 4 a
 
 ### The Company
 
-**EPOWER Energy** is a fictional German energy provider serving 20,000 residential and business customers across Germany. Headquartered in Hamburg, the company employs 1,000 people and manages approximately 80,000 contracts.
+**EPOWER Energy** is a fictional German energy provider serving 20,000 residential and business customers across Germany. Headquartered in Hamburg, the company employs 1,000 people and manages approximately 45,000 contracts. About a quarter of customers own a solar system and about one in seven a heat pump — most bought from EPOWER, the rest brought their own device when they joined. Revenue is roughly €95M per year: about 60% recurring energy supply and 40% one-off device sales.
 
 EPOWER pursues a **360° Energy Strategy** — going beyond traditional electricity and gas supply to offer a full ecosystem of energy products and services:
 
@@ -138,7 +138,7 @@ Revenue tracking, product sales, and contract management across all energy verti
 
 | Data | Description |
 |------|-------------|
-| **sales_fact** | 80K contract records with revenue, units, dates |
+| **sales_fact** | ~45K contracts: one-off device sales (solar, heat pumps, wallboxes) plus electricity/gas tariffs at their first-year value |
 | **product_dim** | 15 products across 6 categories (with CAPEX/OPEX pricing) |
 | **customer_dim** | 20K customers (residential & business) |
 | **Semantic View** | `ENERGY_SALES_SEMANTIC_VIEW` |
@@ -149,8 +149,8 @@ Customer energy consumption patterns and billing history.
 
 | Data | Description |
 |------|-------------|
-| **billing_history** | ~400K billing records with kWh consumption |
-| **customer_products** | Product ownership (Solar & Storage, Heat Pump, E-Mobility, Smart Home) |
+| **billing_history** | ~1.1M monthly bills for electricity, gas and the heat pump tariff (recurring revenue) |
+| **customer_products** | Product ownership (Solar & Storage, Heat Pump, E-Mobility, Smart Home), with `ACQUISITION_CHANNEL` = EPOWER or Customer-owned |
 | **Semantic View** | `BILLING_SEMANTIC_VIEW`, `CUSTOMER_ENERGY_SEMANTIC_VIEW` |
 
 #### 3. Customer Service
@@ -166,7 +166,7 @@ Service tickets, complaints, and sentiment analysis.
 
 #### 4. EPOWER Virtual Power Plant (VPP)
 
-IoT telemetry from ~4,050 battery storage systems, orchestrated as a single virtual power plant trading on day-ahead electricity markets.
+IoT telemetry from ~2,400 battery storage systems, orchestrated as a single virtual power plant trading on day-ahead electricity markets.
 
 | Data | Description |
 |------|-------------|
@@ -197,7 +197,7 @@ Financial transactions and marketing campaign performance.
 
 ### What Is a Virtual Power Plant (VPP)?
 
-A **Virtual Power Plant** aggregates thousands of small, distributed energy resources — residential solar panels, home batteries, heat pumps, EV chargers — and orchestrates them as if they were a single large power plant. Instead of building a gas turbine, EPOWER coordinates ~4,050 home battery systems to absorb cheap electricity and release it when prices spike.
+A **Virtual Power Plant** aggregates thousands of small, distributed energy resources — residential solar panels, home batteries, heat pumps, EV chargers — and orchestrates them as if they were a single large power plant. Instead of building a gas turbine, EPOWER coordinates ~2,400 home battery systems to absorb cheap electricity and release it when prices spike.
 
 In the real world, companies like [1KOMMA5° (Heartbeat AI)](https://1komma5grad.com/), [Sonnen](https://sonnen.de/), and [Next Kraftwerke](https://www.next-kraftwerke.com/) operate VPPs that trade on European electricity markets. EPOWER's VPP follows the same model: a cloud-connected gateway in each home reads day-ahead prices and steers the battery accordingly.
 
@@ -392,7 +392,7 @@ graph LR
 
 #### 1. EPOWER VPP Pipeline (`epulse_vpp/`)
 
-Transforms IoT telemetry from ~4,500 battery storage devices into VPP capacity analytics.
+Transforms IoT telemetry from ~6,200 connected devices (~2,400 VPP-enrolled batteries) into VPP capacity analytics.
 
 | Layer | Model | Type | Description |
 |-------|-------|------|-------------|
@@ -597,7 +597,7 @@ If you only want to undo a specific module while keeping others intact:
 |--------|---------|-------|
 | Module 2 | [`02-vpp-monitor/sql/cleanup.sql`](02-vpp-monitor/sql/cleanup.sql) | Drops Application Service, artifact repo, code stage, and backend views |
 | Module 6 | Delete the dashboard artifact and `.dash` file in the Workspace | No database objects |
-| Module 7 | [`07-eis-site-asset-intelligence/cleanup-module7.sql`](07-eis-site-asset-intelligence/cleanup-module7.sql) | Removes the EIS agent from CoWork, drops the `EIS_GOLD` schema |
+| Module 7 | [`07-eis-site-asset-intelligence/cleanup-module7.sql`](07-eis-site-asset-intelligence/cleanup-module7.sql) | Removes the EIS agent from CoWork, drops the daily EIS task and the `EIS_GOLD` schema (incl. the EIS dbt project) |
 | Module 5 | Drop the STREAMLIT object in Snowsight (or `DROP STREAMLIT IF EXISTS EPOWER_DEMO.EPOWER_GOLD.EPOWER_ASSISTANT`) | No other objects to clean up |
 | Module 4 | [`04-dbt-with-cortex-code/cleanup-module4.sql`](04-dbt-with-cortex-code/cleanup-module4.sql) | Drops tables, dbt models, semantic view, removes agent tool |
 | Module 3 | [`03-postgres-zero-etl/cleanup-module3.ipynb`](03-postgres-zero-etl/cleanup-module3.ipynb) | **Must follow dependency order** — see [Module 3 README](03-postgres-zero-etl/README-module3.md#cleanup) |
@@ -656,7 +656,7 @@ Snowflake_EPOWER_HOL/
 │
 ├── 07-eis-site-asset-intelligence/  # ── Module 7: EIS business unit + EIS Flex ──
 │   ├── README-module7.md            # EIS concept, EIS Flex, architecture, demo story
-│   ├── eis_setup.ipynb              # Setup notebook (schema EIS_GOLD, data, docs, semantic view, agent)
+│   ├── eis_setup.ipynb              # Setup notebook (schema EIS_GOLD, dbt deploy + build, docs, agent, daily task)
 │   ├── cleanup-module7.sql          # Module 7 teardown
 │   ├── demo_flow_module7.md         # Demo script: business case intro + guided demo (DE/EN)
 │   ├── eis_onepager_de.html         # Executive one-pager (German)
@@ -667,9 +667,9 @@ Snowflake_EPOWER_HOL/
 │   ├── structured_data/             # 25 CSV files loaded into EPOWER_GOLD
 │   │   ├── customer_dim.csv         #   20K customers (residential & business)
 │   │   ├── product_dim.csv          #   15 products, 6 categories, CAPEX/OPEX
-│   │   ├── sales_fact.csv           #   ~80K contract records
-│   │   ├── billing_history.csv      #   ~400K billing records with kWh
-│   │   ├── customer_products.csv    #   Product ownership per customer
+│   │   ├── sales_fact.csv           #   Legacy snapshot (~80K); loaded data comes from POPULATE_FACT_TABLES
+│   │   ├── billing_history.csv      #   Legacy snapshot (~400K); loaded data comes from POPULATE_FACT_TABLES
+│   │   ├── customer_products.csv    #   Legacy snapshot; loaded data comes from POPULATE_FACT_TABLES
 │   │   ├── service_logs.csv         #   ~10K service tickets
 │   │   ├── hr_employee_fact.csv     #   12K HR records
 │   │   ├── finance_transactions.csv #   30K financial transactions
@@ -721,6 +721,17 @@ Snowflake_EPOWER_HOL/
 │           ├── mart_portal_engagement.sql   # Daily engagement metrics
 │           └── schema.yml                   # Column docs + tests
 │
+├── epower_dbt_eis/                  # dbt project for the EIS business unit (Module 7)
+│   ├── dbt_project.yml              #   Project config: epower_eis_analytics (schema EIS_GOLD)
+│   ├── packages.yml                 #   dbt_semantic_view
+│   ├── seeds/eis_parameters.csv     #   Technical parameters (COP, efficiencies)
+│   ├── models/
+│   │   ├── master/                  #   Sites, assets, contracts (tables)
+│   │   ├── operations/              #   Faults, EIS Flex dispatch, telemetry, work orders (rolling 60 days)
+│   │   ├── business/                #   Health, guarantees, flex margin, heat pump plan (views)
+│   │   └── semantic/                #   EIS_OPERATIONS_SEMANTIC_VIEW
+│   └── tests/                       #   Story tests (CHP-2 story, freshness, plan not empty)
+│
 ├── generators/                      # ── Internal dev tools (not needed for the lab) ──
 │   ├── generate_data.py             # Regenerate structured CSV data
 │   ├── generate_docs.py             # Regenerate unstructured documents
@@ -746,6 +757,7 @@ Snowflake_EPOWER_HOL/
 | `demo_flow.md` | 12-question guided demo script (4 acts) | During the demo |
 | `01-agentic-ai-foundation/epower_cleanup.sql` | Drops all demo objects | Teardown / reset |
 | `epower_dbt/` | dbt project with 6 models (medallion architecture) | Deployed by the notebook; edit models here |
+| `epower_dbt_eis/` | Separate dbt project for Module 7 (EIS data, views, semantic view) | Deployed by `eis_setup.ipynb`, rebuilt daily by `TASK_DAILY_EIS_REFRESH` |
 | `demo_data/structured_data/` | 25 CSV files loaded into EPOWER_GOLD | Source data — regenerate with `generators/generate_data.py` |
 | `demo_data/unstructured_data/` | 14 PDF/MD documents for RAG search | Source docs — regenerate with `generators/generate_docs.py` |
 

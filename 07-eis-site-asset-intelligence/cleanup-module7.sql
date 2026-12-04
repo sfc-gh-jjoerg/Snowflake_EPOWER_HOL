@@ -15,10 +15,16 @@ EXCEPTION
         RETURN 'Agent not registered in CoWork - skipped';
 END;
 
--- 2. Drop the EIS schema: tables, views, stage, semantic view, Cortex Search service, agent, MCP server
+-- 2. Remove the daily EIS refresh task from the Module 1 task graph
+--    (the root must be suspended while the graph changes; it is resumed afterwards)
+ALTER TASK IF EXISTS EPOWER_DEMO.EPOWER_OPS.TASK_DAILY_DATA_REFRESH SUSPEND;
+DROP TASK IF EXISTS EPOWER_DEMO.EPOWER_OPS.TASK_DAILY_EIS_REFRESH;
+ALTER TASK IF EXISTS EPOWER_DEMO.EPOWER_OPS.TASK_DAILY_DATA_REFRESH RESUME;
+
+-- 3. Drop the EIS schema: dbt project, tables, views, stage, semantic view, Cortex Search service, agent, MCP server
 DROP SCHEMA IF EXISTS EPOWER_DEMO.EIS_GOLD CASCADE;
 
--- 3. Make sure the warehouse is back to its Module 1 size (in case setup stopped mid-way)
+-- 4. Make sure the warehouse is back to its Module 1 size (in case setup stopped mid-way)
 ALTER WAREHOUSE IF EXISTS EPOWER_COMPUTE SET WAREHOUSE_SIZE = 'SMALL';
 
 USE ROLE EPOWER_ROLE;

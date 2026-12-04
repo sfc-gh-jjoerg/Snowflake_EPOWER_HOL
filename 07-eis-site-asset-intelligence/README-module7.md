@@ -111,7 +111,7 @@ Both groups use the same real day-ahead prices. The demo can therefore show two 
 - **Missed margin:** what the baseline sites *would* have earned if they had been on EIS Flex. This is the business case for rolling it out.
 
 ### 2.5 Next-day heat pump schedule
-The daily Module 1 task (`TASK_DAILY_DATA_REFRESH`) already loads **tomorrow's** day-ahead prices. A view turns them into an **hourly heat pump schedule per EIS Flex site** for the next day, e.g. *"run the heat pumps at night and around midday; the storage covers the evening peak"*. Expected demand is the average of the same hour over the last 7 days. This needs no new task and no new pipeline.
+The daily Module 1 task (`TASK_DAILY_DATA_REFRESH`) already loads **tomorrow's** day-ahead prices. A view turns them into an **hourly heat pump schedule per EIS Flex site** for the next day, e.g. *"run the heat pumps at night and around midday; the storage covers the evening peak"*. Expected demand is the average of the same hour over the last 7 days. The EIS refresh task runs right after the Module 1 task, so the schedule and the last-7-days demand are always current.
 
 ### 2.6 Where Snowflake fits, and where it doesn't
 | Layer | Owner |
@@ -160,28 +160,34 @@ Per generation unit over the last 30 days, a score from 0 to 100 (lower is worse
 
 ## 4. Architecture (keep it simple)
 
-All EIS objects live in one new schema, **`EPOWER_DEMO.EIS_GOLD`**. There is no EIS Bronze or Silver layer and no dbt changes. Data is generated once in the notebook.
+All EIS objects live in one new schema, **`EPOWER_DEMO.EIS_GOLD`**. There is no EIS Bronze or Silver layer.
+
+**Data as code:** the master data, the synthetic operations data, the business views and the semantic view are built by a **separate dbt project**, [`epower_dbt_eis/`](../epower_dbt_eis/) (deployed as `EPOWER_DEMO.EIS_GOLD.EIS_ANALYTICS_PROJECT` from the Snowsight workspace). It is independent of the Module 1 project, so Module 7 can be installed and removed on its own. Only the one-off AI steps (document parsing, `AI_EXTRACT`, Cortex Search) and the agent stay in the notebook.
+
+**Always current:** all data is a rolling 60-day window anchored to `CURRENT_DATE()`. The task `EPOWER_DEMO.EPOWER_OPS.TASK_DAILY_EIS_REFRESH` runs `dbt build` every day right after the Module 1 task `TASK_DAILY_DATA_REFRESH` (child task in the same task graph). It is a full rebuild on purpose: the planted stories are defined relative to today and stay in place. dbt tests check the keys and the story every day (CHP-2 story present, data reaches yesterday, heat pump plan not empty).
 
 | Object | Type | Purpose |
 |--------|------|---------|
-| `EIS_SITES` | Table | 120 German B2B sites (hospital, industrial park, housing, district heating, campus), `flex_enabled` |
-| `EIS_ASSETS` | Table | ~600 assets (CHP, heat pump, boiler, thermal storage) |
-| `EIS_CONTRACTS` | Table | Contract terms, guaranteed availability/efficiency, penalty rates, flex margin share |
-| `EIS_PARAMETERS` | Table | Technical parameters (heat pump COP, CHP and boiler efficiency) |
-| `EIS_FAULT_EVENTS` | Table | Unplanned outages with fault codes (planted story events + random background faults) |
-| `EIS_SITE_DISPATCH_HOURLY` | Table | 60 days hourly per site: heat demand, real day-ahead price, normal vs. EIS Flex heat pump schedule, storage, cost |
-| `EIS_ASSET_TELEMETRY` | Table | 60 days hourly per asset: status, heat/power output, efficiency, storage SOC, fault codes |
-| `EIS_WORK_ORDERS` | Table | Maintenance history (preventive + corrective) |
+| `EIS_ANALYTICS_PROJECT` | dbt project | Builds everything below marked *(dbt)*; `dbt build` = seed + models + tests |
+| `EIS_SITES` | Table *(dbt)* | 120 German B2B sites (hospital, industrial park, housing, district heating, campus), `flex_enabled` |
+| `EIS_ASSETS` | Table *(dbt)* | ~600 assets (CHP, heat pump, boiler, thermal storage) |
+| `EIS_CONTRACTS` | Table *(dbt)* | Contract terms, guaranteed availability/efficiency, penalty rates, flex margin share |
+| `EIS_PARAMETERS` | Seed *(dbt)* | Technical parameters (heat pump COP, CHP and boiler efficiency) |
+| `EIS_FAULT_EVENTS` | Table *(dbt)* | Unplanned outages with fault codes (planted story events + random background faults) |
+| `EIS_SITE_DISPATCH_HOURLY` | Table *(dbt)* | 60 days hourly per site: heat demand, real day-ahead price, normal vs. EIS Flex heat pump schedule, storage, cost |
+| `EIS_ASSET_TELEMETRY` | Table *(dbt)* | 60 days hourly per asset: status, heat/power output, efficiency, storage SOC, fault codes |
+| `EIS_WORK_ORDERS` | Table *(dbt)* | Maintenance history (preventive + corrective) |
 | `EIS_DOCS_PARSED` | Table | Parsed documents (`AI_PARSE_DOCUMENT`) |
 | `EIS_CONTRACT_CLAUSES` | Table | Guarantee clauses extracted from the contract documents via `AI_EXTRACT` (shown and checked against `EIS_CONTRACTS`) |
-| `V_EIS_ASSET_DAILY` | View | Daily KPIs per asset |
-| `V_EIS_ASSET_HEALTH` | View | Efficiency drift, fault frequency, health score |
-| `V_EIS_GUARANTEE_STATUS` | View | Guaranteed vs. actual, € penalty exposure per contract |
-| `V_EIS_FLEX_MARGIN` | View | Realised and missed flex margin (heat pump electricity cost, normal vs. EIS Flex) |
-| `V_EIS_DISPATCH_PLAN` | View | Next-day hourly heat pump schedule per Flex site |
-| `EIS_OPERATIONS_SEMANTIC_VIEW` | Semantic View | Text-to-SQL over 6 business objects: sites, assets, asset health, guarantees, flex margin, heat pump schedule |
+| `V_EIS_ASSET_DAILY` | View *(dbt)* | Daily KPIs per asset |
+| `V_EIS_ASSET_HEALTH` | View *(dbt)* | Efficiency drift, fault frequency, health score |
+| `V_EIS_GUARANTEE_STATUS` | View *(dbt)* | Guaranteed vs. actual, € penalty exposure per contract |
+| `V_EIS_FLEX_MARGIN` | View *(dbt)* | Realised and missed flex margin (heat pump electricity cost, normal vs. EIS Flex) |
+| `V_EIS_DISPATCH_PLAN` | View *(dbt)* | Next-day hourly heat pump schedule per Flex site |
+| `EIS_OPERATIONS_SEMANTIC_VIEW` | Semantic View *(dbt)* | Text-to-SQL over 6 business objects: sites, assets, asset health, guarantees, flex margin, heat pump schedule |
 | `SEARCH_EIS_DOCS` | Cortex Search | OEM maintenance manuals, contracts, EIS Flex program guide |
 | `EIS_OPERATIONS_AGENT` | Cortex Agent | Registered in CoWork as "EIS Operations" |
+| `TASK_DAILY_EIS_REFRESH` | Task (in `EPOWER_OPS`) | Daily `dbt build` of the EIS project, child of `TASK_DAILY_DATA_REFRESH` |
 
 **Reused from Module 1 (read-only):** `EPOWER_GOLD.MART_DAY_AHEAD_PRICES`. The same market feed now serves a second business unit.
 
@@ -226,8 +232,9 @@ Documents live in [`docs/`](docs/), not in `demo_data/`, so they don't appear in
 ## 6. Setup
 
 1. Run Module 1 (the day-ahead price pipeline must have at least 55 days of prices).
-2. Open `07-eis-site-asset-intelligence/eis_setup.ipynb` in the Snowsight Workspace and **Run All** (~5–10 min). The CoWork registration cell needs ACCOUNTADMIN, as in Module 1.
-3. Check the expected answers in the notebook's **story check** (section 9).
-4. Ask the demo questions above in Snowflake CoWork with the **EIS Operations** agent.
+2. Make sure your Snowsight workspace contains the `epower_dbt_eis/` folder (the same workspace as `epower_dbt/`, e.g. via git pull).
+3. Open `07-eis-site-asset-intelligence/eis_setup.ipynb` in the Snowsight Workspace and **Run All** (~5–10 min). It deploys and builds the dbt project, prepares the documents, creates the agent and schedules the daily refresh. The CoWork registration cell needs ACCOUNTADMIN, as in Module 1.
+4. Check the expected answers in the notebook's **story check** (section 9).
+5. Ask the demo questions above in Snowflake CoWork with the **EIS Operations** agent.
 
-**Cleanup:** [`cleanup-module7.sql`](cleanup-module7.sql) removes the agent from CoWork and runs `DROP SCHEMA EPOWER_DEMO.EIS_GOLD CASCADE`. Module 1 stays untouched.
+**Cleanup:** [`cleanup-module7.sql`](cleanup-module7.sql) removes the agent from CoWork, drops the daily EIS task and runs `DROP SCHEMA EPOWER_DEMO.EIS_GOLD CASCADE` (including the dbt project). Module 1 stays untouched.

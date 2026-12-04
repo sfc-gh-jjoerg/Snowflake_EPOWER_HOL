@@ -22,11 +22,15 @@ DIMENSIONS (
     CUSTOMERS.HOUSING_TYPE AS HOUSING_TYPE,
     BILLING.BILLING_ID AS BILLING_ID,
     BILLING.BILLING_DATE AS BILLING_DATE,
-    BILLING.BILLING_TYPE AS BILLING_TYPE,
+    BILLING.BILLING_TYPE AS BILLING_TYPE
+        COMMENT = 'Electricity (household/business supply), Gas (heating), Heat Pump Electricity (separate heat pump tariff under § 14a EnWG)',
     BILLING.PAYMENT_STATUS AS PAYMENT_STATUS
 )
 
 METRICS (
+    BILLING.TOTAL_BILLED_AMOUNT AS SUM(BILLING.BILLING_AMOUNT)
+        WITH SYNONYMS = ('billed revenue', 'recurring revenue', 'energy revenue')
+        COMMENT = 'Recurring energy revenue in EUR billed monthly for electricity, gas and the heat pump tariff',
     BILLING.TOTAL_CONSUMPTION AS SUM(BILLING.CONSUMPTION),
     BILLING.AVG_CONSUMPTION AS AVG(BILLING.CONSUMPTION)
 )

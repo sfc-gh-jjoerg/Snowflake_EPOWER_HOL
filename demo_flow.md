@@ -1,6 +1,6 @@
 # EPOWER Energy Intelligence Demo — Demo Flow
 
-**EPOWER** is a German energy provider with 20,000 customers pursuing a 360-degree energy strategy: Supply, Generate, Store, Heat, Drive, Optimize. The centerpiece is the **EPOWER Virtual Power Plant (VPP)** — ~4,050 residential battery systems that charge when electricity is cheap and discharge when prices are high. Revenue is split 70% customer / 30% EPOWER.
+**EPOWER** is a German energy provider with 20,000 customers pursuing a 360-degree energy strategy: Supply, Generate, Store, Heat, Drive, Optimize. The centerpiece is the **EPOWER Virtual Power Plant (VPP)** — ~2,400 residential battery systems that charge when electricity is cheap and discharge when prices are high. Revenue is split 70% customer / 30% EPOWER.
 
 **Duration:** 15-20 minutes | **Agent:** `EPOWER_AGENT` in Snowflake Intelligence (Cowork)
 
@@ -20,7 +20,7 @@
 | What it shows | The agent routes to `energy_sales_analyst`, generates a chart from natural language |
 |---------------|---|
 | **Talking point** | "One question, one chart — no SQL, no dashboard builder. The semantic view defines the business vocabulary; the agent translates intent to precise SQL." |
-| **Expected insight** | Solar and battery storage lead revenue. Commercial customers are only 7% of the base but drive ~6x contract value. |
+| **Expected insight** | Solar & Storage leads contract value, followed by heat pumps (one-off device sales). Commercial customers are only 7% of the base but bring ~3x the contract value per customer. Recurring energy supply is larger still — the agent reports it separately from billing. |
 
 ### Q2 — VPP Financial Performance (New Capability)
 
@@ -41,7 +41,7 @@
 
 | What it shows | Dual-axis chart with real EPEX day-ahead prices and battery SOC. Visible inverse correlation. |
 |---------------|---|
-| **Talking point** | "These are real electricity prices from the EPEX DE-LU market, fetched daily via API. 4,050 home batteries autonomously react to market signals — high prices, low SOC (discharging); low prices, high SOC (charging). The VPP works." |
+| **Talking point** | "These are real electricity prices from the EPEX DE-LU market, fetched daily via API. 2,400 home batteries autonomously react to market signals — high prices, low SOC (discharging); low prices, high SOC (charging). The VPP works." |
 | **Expected insight** | Clear inverse pattern. The agent produces the chart AND explains the correlation in German. |
 
 ### Q4 — Cross-Domain Intelligence (SQL + RAG)
@@ -156,7 +156,9 @@ The notebook (`01-agentic-ai-foundation/epower_hol_main.ipynb`) walks through ea
 |-----------|---------|
 | **Regions** | South = solar champion, North = heat pump-strong, West = commercial/e-mobility, East = fastest growth + installation challenges |
 | **VPP Clusters** | 14 metro/rural clusters. Urban: higher density. Rural: higher solar yield per device |
-| **Customer Segments** | Commercial: 6x contract value (7% of base). Residential: 1-3 contracts |
+| **Customer Segments** | Commercial: ~3x contract value per customer (7% of base). All segments: ~2 contracts per customer |
+| **Devices** | ~26% of customers own solar, ~14% a heat pump, ~10% a wallbox. EPOWER sold 55–60%; the rest were customer-owned when they joined. Each device is bought once |
+| **Revenue** | ~€95M/year: ~60% billed energy supply (electricity, gas, heat pump tariff), ~40% one-off device sales |
 | **Price Zones** | NEGATIVE (charge for free), LOW (charge), MEDIUM (self-consume), HIGH (discharge for profit) |
 | **Battery Actions** | MAX_CHARGE, CHARGE, SELF_CONSUME, DISCHARGE — mapped to price zones |
 | **Margin Split** | 70% customer / 30% EPOWER — visible in VPP financial metrics |

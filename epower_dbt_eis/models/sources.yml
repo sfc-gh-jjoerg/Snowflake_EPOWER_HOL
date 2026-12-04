@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: epower_gold
+    database: EPOWER_DEMO
+    schema: EPOWER_GOLD
+    description: Module 1 objects reused read-only by Module 7
+    tables:
+      - name: mart_day_ahead_prices
+        description: Real EPEX DE-LU day-ahead prices (15-min intervals, UTC), refreshed daily by TASK_DAILY_DATA_REFRESH

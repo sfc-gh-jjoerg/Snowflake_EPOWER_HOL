@@ -5,9 +5,9 @@ Populates all fact/transactional tables with dates anchored to CURRENT_DATE(),
 ensuring temporal overlap with VPP telemetry (last 60 days).
 
 Tables generated:
-  1. sales_fact          — 80,000 contracts (today - 4 years → yesterday)
-  2. customer_products   — ~71,000 product ownership records (derived from sales)
-  3. billing_history     — ~530,000 monthly billing records (today - 3 years → last month)
+  1. sales_fact          — ~45,000 contracts (today - 4 years → yesterday)
+  2. customer_products   — ~49,000 product ownership records (EPOWER sales + customer-owned devices)
+  3. billing_history     — ~0.9M monthly billing records for all customers (today - 3 years → last month)
   4. service_logs        — 10,000 customer service tickets (today - 3 years → yesterday)
   5. finance_transactions — 30,000 financial transactions (today - 4 years → yesterday)
   6. marketing_campaign_fact — 16,000 campaign metrics (today - 4 years → yesterday)
@@ -16,17 +16,22 @@ Tables generated:
   9. sf_opportunities    — 50,000 CRM opportunities (today - 5 years → yesterday)
   10. sf_contacts        — 75,000 CRM contacts (today - 5 years → yesterday)
 
-Business rules preserved:
-  - 70% of customers have solar, 70% have heat pumps, 60% overlap
-  - Heat pump customers are excluded from gas contracts (except 5% migrators)
+Business rules:
+  - Device ownership: ~26% solar, ~14% heat pump, ~10% wallbox (houses, not apartments)
+  - EPOWER sold 60% of solar systems, 55% of heat pumps and 60% of wallboxes; the rest
+    were customer-owned when the customer joined (CUSTOMER_PRODUCTS only, no sale)
+  - EPOWER device sales per year: ~770 solar, ~390 heat pumps, ~300 wallboxes
+  - A customer buys each device at most once (one-off CAPEX amount)
+  - Every customer has one electricity contract; ~45% of non-heat-pump customers have gas
+  - Heat pumps run on a separate heat pump tariff (§ 14a EnWG), billed as
+    'Heat Pump Electricity'; heat pump buyers who switched from gas stop gas billing
   - Billing includes seasonal patterns and product-specific consumption adjustments
   - Service tickets have realistic sentiment/priority based on description keywords
 
 Data realism enhancements (v2):
   - Regional product specialization (South=Solar, North=HeatPump, West=Gewerbe)
   - YoY growth trend (+15%) and seasonal sales patterns
-  - Segment-dependent contract values (Gewerbe >> Kleingewerbe >> Privat)
-  - Realistic contracts per customer (Privat: 1-3, Kleingewerbe: 2-4, Gewerbe: 3-6)
+  - Segment-dependent contract values (device prices 1.5x Kleingewerbe, 3x Gewerbe)
   - Regional service clusters (East: installation complaints from fast growth)
   - Temporal service trends (winter = heat pump issues)
   - HR with stable department assignments and realistic career paths
@@ -56,8 +61,8 @@ def populate_fact_tables(session):
     billing_end_year_adj = billing_end_year if today.month > 1 else billing_end_year - 1
 
     NUM_CUSTOMERS = 20000
-    NUM_CONTRACTS = 80000
     NUM_SERVICE_LOGS = 10000
+    SALES_YEARS = 4  # length of the sales window (sales_start → sales_end)
     results = []
 
     customer_df = session.table("EPOWER_DEMO.EPOWER_GOLD.CUSTOMER_DIM").to_pandas()
@@ -88,15 +93,13 @@ def populate_fact_tables(session):
         15: {'cmin': 0,     'cmax': 0,     'omin': 600,  'omax': 1200},
     }
 
-    # Segment-specific sizing: Gewerbe buys larger installations (more units, higher project value)
-    # Instead of multiplying the same product price, we model larger projects:
-    # - Privatkunde: 1x base (10 kWp solar, 1 wallbox, standard HP)
-    # - Kleingewerbe: 2-3x base (25 kWp solar, 2 wallboxes, larger HP)
-    # - Gewerbekunde: 5-8x base (50+ kWp solar, 5 wallboxes, industrial HP)
+    # Segment-specific sizing: businesses buy larger installations and use more energy.
+    # - capex_mult: device price factor (larger solar/heat pump systems)
+    # - opex_mult / units_mult: tariff value and kWh factor (higher consumption)
     SEGMENT_SIZING = {
         'Privatkunde': {'capex_mult': 1.0, 'opex_mult': 1.0, 'units_mult': 1},
-        'Kleingewerbe': {'capex_mult': 2.5, 'opex_mult': 1.8, 'units_mult': 3},
-        'Gewerbekunde': {'capex_mult': 6.0, 'opex_mult': 3.5, 'units_mult': 8},
+        'Kleingewerbe': {'capex_mult': 1.5, 'opex_mult': 1.8, 'units_mult': 3},
+        'Gewerbekunde': {'capex_mult': 3.0, 'opex_mult': 3.5, 'units_mult': 8},
     }
 
     elec = [1, 2, 3]
@@ -105,53 +108,88 @@ def populate_fact_tables(session):
     hp = [9, 10]
     sh = [11, 12]
     ev = [13, 14, 15]
-
-    # Customer segmentation (deterministic via seed)
-    all_customers = list(range(1, NUM_CUSTOMERS + 1))
-    random.shuffle(all_customers)
+    wallbox = [13, 14]
 
     cl = customer_df.set_index('CUSTOMER_KEY')
+    all_customers = sorted(int(k) for k in cl.index)
 
-    # Regional product assignment — Solar more likely in South, HP in North
-    solar_customers = set()
-    hp_customers = set()
-    gas_customers = set()
-
-    for cust in all_customers:
+    def to_region(v):
         try:
-            region = int(cl.loc[cust]['REGION_KEY'])
-        except (KeyError, TypeError):
-            region = REGION_WEST
+            return int(v)
+        except (TypeError, ValueError):
+            return REGION_WEST
 
-        # Solar probability by region
-        solar_prob = {REGION_SOUTH: 0.85, REGION_WEST: 0.70, REGION_EAST: 0.65, REGION_NORTH: 0.55}
-        # Heat pump probability by region
-        hp_prob = {REGION_NORTH: 0.80, REGION_EAST: 0.75, REGION_WEST: 0.68, REGION_SOUTH: 0.60}
+    region_of = {int(r['CUSTOMER_KEY']): to_region(r['REGION_KEY']) for _, r in customer_df.iterrows()}
+    type_of = {int(r['CUSTOMER_KEY']): r['CUSTOMER_TYPE'] or 'Privatkunde' for _, r in customer_df.iterrows()}
+    housing_of = {int(r['CUSTOMER_KEY']): r['HOUSING_TYPE'] for _, r in customer_df.iterrows()}
 
-        if random.random() < solar_prob.get(region, 0.70):
-            solar_customers.add(cust)
-        if random.random() < hp_prob.get(region, 0.70):
-            hp_customers.add(cust)
+    # Device ownership: number of owners and the share EPOWER sold (the rest were
+    # customer-owned when the customer joined). Over the SALES_YEARS window this gives
+    # ~770 solar, ~390 heat pump and ~300 wallbox sales per year.
+    OWNERSHIP = {
+        'solar':   {'owners': 5130, 'epower_share': 0.60},
+        'hp':      {'owners': 2840, 'epower_share': 0.55},
+        'wallbox': {'owners': 2000, 'epower_share': 0.60},
+    }
+    # Devices need a house: apartments rarely own solar, heat pumps or wallboxes
+    HOUSING_FACTOR = {'Einfamilienhaus': 1.0, 'Reihenhaus': 0.7, 'Gewerbeimmobilie': 0.6,
+                      'Mehrfamilienhaus': 0.25, 'Wohnung': 0.05}
+    # Regional specialization — Solar more likely in South, HP in North
+    SOLAR_REGION = {REGION_SOUTH: 1.4, REGION_WEST: 1.0, REGION_EAST: 0.95, REGION_NORTH: 0.8}
+    HP_REGION = {REGION_NORTH: 1.3, REGION_EAST: 1.2, REGION_WEST: 1.0, REGION_SOUTH: 0.9}
 
-    # Customers without heat pump get gas
-    gas_customers = set(all_customers) - hp_customers
+    def pick_owners(weights, n):
+        """Weighted sample of n distinct customers (deterministic via np seed)."""
+        keys = np.array(sorted(weights))
+        w = np.array([weights[k] for k in keys], dtype=float)
+        idx = np.random.choice(len(keys), size=n, replace=False, p=w / w.sum())
+        return set(int(k) for k in keys[idx])
+
+    def split_epower(owners, share):
+        """Split owners into (sold by EPOWER, customer-owned before joining)."""
+        ordered = sorted(owners)
+        random.shuffle(ordered)
+        n = round(len(ordered) * share)
+        return set(ordered[:n]), set(ordered[n:])
+
+    house = {ck: HOUSING_FACTOR.get(housing_of[ck], 0.3) for ck in all_customers}
+    solar_owners = pick_owners(
+        {ck: house[ck] * SOLAR_REGION.get(region_of[ck], 1.0) for ck in all_customers},
+        OWNERSHIP['solar']['owners'])
+    # Solar owners are more likely to add a heat pump and much more likely to add a wallbox
+    hp_owners = pick_owners(
+        {ck: house[ck] * HP_REGION.get(region_of[ck], 1.0) * (2.0 if ck in solar_owners else 1.0)
+         for ck in all_customers},
+        OWNERSHIP['hp']['owners'])
+    wallbox_owners = pick_owners(
+        {ck: house[ck] * (6.0 if ck in solar_owners else 1.0) for ck in all_customers},
+        OWNERSHIP['wallbox']['owners'])
+
+    solar_sold, solar_owned = split_epower(solar_owners, OWNERSHIP['solar']['epower_share'])
+    hp_sold, hp_owned = split_epower(hp_owners, OWNERSHIP['hp']['epower_share'])
+    wallbox_sold, wallbox_owned = split_epower(wallbox_owners, OWNERSHIP['wallbox']['epower_share'])
+
+    # Gas: ~45% of customers without a heat pump heat with gas. Half of the heat pump
+    # buyers switched from an EPOWER gas contract when their heat pump was installed.
+    gas_customers = set(ck for ck in all_customers if ck not in hp_owners and random.random() < 0.45)
+    gas_switchers = set(ck for ck in sorted(hp_sold) if random.random() < 0.50)
 
     def rd(s, e):
         return s + timedelta(days=random.randint(0, max((e - s).days, 1)))
 
-    def rd_with_trend(s, e):
+    def rd_with_trend(s, e, bias=0.7):
         """Generate a date with YoY growth trend — more recent dates more likely."""
         total_days = (e - s).days
         if total_days <= 0:
             return s
-        # Use a power distribution: exponent > 1 skews toward recent
-        r = random.random() ** 0.7  # mild bias toward recent
+        # Use a power distribution: exponent < 1 skews toward recent
+        r = random.random() ** bias  # 0.7 = mild bias, 0.85 = milder (device sales)
         return s + timedelta(days=int(r * total_days))
 
-    def rd_seasonal_sales(s, e, product_keys):
+    def rd_seasonal_sales(s, e, product_keys, bias=0.7):
         """Generate date with seasonality: Solar peaks Mar-Jun, HP peaks Sep-Nov."""
         import calendar
-        d = rd_with_trend(s, e)
+        d = rd_with_trend(s, e, bias)
         month = d.month
         is_solar = any(pk in sol for pk in product_keys) if isinstance(product_keys, (list, set)) else product_keys in sol
         is_hp = any(pk in hp for pk in product_keys) if isinstance(product_keys, (list, set)) else product_keys in hp
@@ -174,178 +212,114 @@ def populate_fact_tables(session):
         return d.isoformat() if isinstance(d, date) else str(d)[:10]
 
     # =========================================================================
-    # 1. SALES_FACT (80,000 contracts)
+    # 1. SALES_FACT (~45,000 contracts)
     # =========================================================================
     contracts = []
+    owned_devices = []  # customer-owned devices: CUSTOMER_PRODUCTS only, no sale
     cid = 1
 
-    # Determine contracts per customer based on segment
-    # Budgets are TOTAL desired contracts (including the mandatory Phase 1 contracts)
-    customer_contract_budget = {}
-    for cust in all_customers:
-        try:
-            ctype = cl.loc[cust]['CUSTOMER_TYPE']
-        except (KeyError, TypeError):
-            ctype = 'Privatkunde'
+    def sizing_of(ck):
+        return SEGMENT_SIZING.get(type_of[ck], SEGMENT_SIZING['Privatkunde'])
 
-        if ctype == 'Gewerbekunde':
-            n = random.choices([5, 6, 7, 8], weights=[0.20, 0.35, 0.30, 0.15])[0]
-        elif ctype == 'Kleingewerbe':
-            n = random.choices([3, 4, 5, 6], weights=[0.25, 0.40, 0.25, 0.10])[0]
-        else:  # Privatkunde
-            n = random.choices([2, 3, 4], weights=[0.35, 0.45, 0.20])[0]
-        customer_contract_budget[cust] = n
-
-    # Phase 1: Mandatory products (solar, hp, gas)
-    for cust in solar_customers:
-        c = cl.loc[cust]
-        region = int(c['REGION_KEY'])
-        ctype = c['CUSTOMER_TYPE']
-        sizing = SEGMENT_SIZING.get(ctype, SEGMENT_SIZING['Privatkunde'])
-        # South gets premium solar (product 8 more likely)
-        if region == REGION_SOUTH:
-            pk = random.choices(sol, weights=[0.2, 0.3, 0.5])[0]
-        else:
-            pk = random.choice(sol)
-        p = PRODUCT_PRICING[pk]
-        # CAPEX product: larger installation for Gewerbe (project value = base price * sizing)
-        amt = round(random.uniform(p['cmin'], p['cmax']) * sizing['capex_mult'], 2)
+    def add_contract(ck, pk, d, amt, units):
+        nonlocal cid
         contracts.append({
-            'SALE_ID': cid, 'DATE': ds(rd_seasonal_sales(sales_start, sales_end, pk)),
-            'CUSTOMER_KEY': cust, 'PRODUCT_KEY': pk,
-            'SALES_REP_KEY': random.randint(1, 500),
-            'REGION_KEY': region,
-            'VENDOR_KEY': random.randint(1, 200),
-            'AMOUNT': amt, 'UNITS': sizing['units_mult']
-        })
-        cid += 1
-
-    for cust in hp_customers:
-        c = cl.loc[cust]
-        region = int(c['REGION_KEY'])
-        ctype = c['CUSTOMER_TYPE']
-        sizing = SEGMENT_SIZING.get(ctype, SEGMENT_SIZING['Privatkunde'])
-        # North gets premium HP (product 10 more likely)
-        if region == REGION_NORTH:
-            pk = random.choices(hp, weights=[0.3, 0.7])[0]
-        else:
-            pk = random.choice(hp)
-        p = PRODUCT_PRICING[pk]
-        amt = round(random.uniform(p['cmin'], p['cmax']) * sizing['capex_mult'], 2)
-        contracts.append({
-            'SALE_ID': cid, 'DATE': ds(rd_seasonal_sales(sales_start, sales_end, pk)),
-            'CUSTOMER_KEY': cust, 'PRODUCT_KEY': pk,
-            'SALES_REP_KEY': random.randint(1, 500),
-            'REGION_KEY': region,
-            'VENDOR_KEY': random.randint(1, 200),
-            'AMOUNT': amt, 'UNITS': sizing['units_mult']
-        })
-        cid += 1
-
-    for cust in gas_customers:
-        c = cl.loc[cust]
-        region = int(c['REGION_KEY'])
-        ctype = c['CUSTOMER_TYPE']
-        sizing = SEGMENT_SIZING.get(ctype, SEGMENT_SIZING['Privatkunde'])
-        pk = random.choice(gas)
-        p = PRODUCT_PRICING[pk]
-        amt = round(random.uniform(p['omin'], p['omax']) * sizing['opex_mult'], 2)
-        contracts.append({
-            'SALE_ID': cid, 'DATE': ds(rd_with_trend(sales_start, sales_end)),
-            'CUSTOMER_KEY': cust, 'PRODUCT_KEY': pk,
-            'SALES_REP_KEY': random.randint(1, 500),
-            'REGION_KEY': region,
-            'VENDOR_KEY': random.randint(1, 200),
-            'AMOUNT': amt, 'UNITS': random.randint(10000, 25000) * sizing['units_mult']
-        })
-        cid += 1
-
-    # Phase 2: Fill remaining contracts respecting per-customer budgets
-    # Count existing contracts per customer
-    existing_counts = {}
-    for con in contracts:
-        ck = con['CUSTOMER_KEY']
-        existing_counts[ck] = existing_counts.get(ck, 0) + 1
-
-    remaining = NUM_CONTRACTS - len(contracts)
-    # Weighted customer selection: customers below their budget get more contracts
-    eligible = [(cust, max(customer_contract_budget[cust] - existing_counts.get(cust, 0), 0))
-                for cust in all_customers]
-    eligible = [(c, w) for c, w in eligible if w > 0]
-
-    for _ in range(remaining):
-        if not eligible:
-            ck = random.randint(1, NUM_CUSTOMERS)
-        else:
-            # Weighted selection — customers needing more contracts get priority
-            if random.random() < 0.7 and eligible:
-                idx = random.randint(0, len(eligible) - 1)
-                ck = eligible[idx][0]
-                # Reduce weight
-                new_w = eligible[idx][1] - 1
-                if new_w <= 0:
-                    eligible.pop(idx)
-                else:
-                    eligible[idx] = (ck, new_w)
-            else:
-                ck = random.randint(1, NUM_CUSTOMERS)
-
-        c = cl.loc[ck]
-        region = int(c['REGION_KEY'])
-        ctype = c['CUSTOMER_TYPE']
-        sizing = SEGMENT_SIZING.get(ctype, SEGMENT_SIZING['Privatkunde'])
-        is_hp_cust = ck in hp_customers
-
-        # West has more E-Mobility (urban), East has more Smart Home
-        if region == REGION_WEST:
-            if is_hp_cust:
-                pt = random.choices(['e', 'sh', 'ev', 'e'], weights=[0.40, 0.15, 0.30, 0.15])[0]
-            else:
-                pt = random.choices(['e', 'g', 'sh', 'ev', 'e'], weights=[0.30, 0.20, 0.15, 0.25, 0.10])[0]
-        elif region == REGION_EAST:
-            if is_hp_cust:
-                pt = random.choices(['e', 'sh', 'ev', 'e'], weights=[0.45, 0.30, 0.15, 0.10])[0]
-            else:
-                pt = random.choices(['e', 'g', 'sh', 'ev', 'e'], weights=[0.35, 0.25, 0.25, 0.08, 0.07])[0]
-        else:
-            if is_hp_cust:
-                pt = random.choices(['e', 'sh', 'ev', 'e'], weights=[0.55, 0.20, 0.15, 0.10])[0]
-            else:
-                pt = random.choices(['e', 'g', 'sh', 'ev', 'e'], weights=[0.40, 0.25, 0.15, 0.12, 0.08])[0]
-
-        if pt == 'e':
-            pk = random.choice(elec)
-            p = PRODUCT_PRICING[pk]
-            amt = round(random.uniform(p['omin'], p['omax']) * sizing['opex_mult'], 2)
-            u = int(random.gauss(3500, 1000)) * sizing['units_mult']
-            u = max(u, 1500)
-        elif pt == 'g':
-            pk = random.choice(gas)
-            p = PRODUCT_PRICING[pk]
-            amt = round(random.uniform(p['omin'], p['omax']) * sizing['opex_mult'], 2)
-            u = random.randint(10000, 25000) * sizing['units_mult']
-        elif pt == 'sh':
-            pk = random.choice(sh)
-            p = PRODUCT_PRICING[pk]
-            base_amt = random.uniform(p['cmin'], p['cmax']) if p['cmax'] > 0 else 0
-            amt = round(base_amt * sizing['capex_mult'], 2)
-            u = sizing['units_mult']
-        else:
-            pk = random.choice(ev)
-            p = PRODUCT_PRICING[pk]
-            base_amt = random.uniform(p['cmin'], p['cmax']) if p['cmax'] > 0 else random.uniform(p['omin'], p['omax'])
-            amt = round(base_amt * sizing['capex_mult'], 2)
-            u = sizing['units_mult']
-
-        contracts.append({
-            'SALE_ID': cid, 'DATE': ds(rd_seasonal_sales(sales_start, sales_end, pk)),
+            'SALE_ID': cid, 'DATE': ds(d),
             'CUSTOMER_KEY': ck, 'PRODUCT_KEY': pk,
             'SALES_REP_KEY': random.randint(1, 500),
-            'REGION_KEY': region,
+            'REGION_KEY': region_of[ck],
             'VENDOR_KEY': random.randint(1, 200),
-            'AMOUNT': round(amt, 2), 'UNITS': u
+            'AMOUNT': round(amt, 2), 'UNITS': units
         })
         cid += 1
+
+    def capex_amount(ck, pk):
+        p = PRODUCT_PRICING[pk]
+        return random.uniform(p['cmin'], p['cmax']) * sizing_of(ck)['capex_mult']
+
+    def opex_amount(ck, pk):
+        p = PRODUCT_PRICING[pk]
+        return random.uniform(p['omin'], p['omax']) * sizing_of(ck)['opex_mult']
+
+    def solar_product(ck):
+        # South gets premium solar with battery (product 8) more often
+        if region_of[ck] == REGION_SOUTH:
+            return random.choices(sol, weights=[0.2, 0.2, 0.6])[0]
+        return random.choices(sol, weights=[0.25, 0.25, 0.5])[0]
+
+    def hp_product(ck):
+        # North gets premium HP (product 10) more often
+        if region_of[ck] == REGION_NORTH:
+            return random.choices(hp, weights=[0.3, 0.7])[0]
+        return random.choice(hp)
+
+    def wallbox_product(ck):
+        # Businesses prefer the 22 kW wallbox
+        if type_of[ck] == 'Privatkunde':
+            return random.choices(wallbox, weights=[0.55, 0.45])[0]
+        return random.choices(wallbox, weights=[0.2, 0.8])[0]
+
+    # Device sale dates first: a customer's join date (electricity contract) must not
+    # be later than their first EPOWER device purchase.
+    device_sales = []  # (ck, pk, date)
+    for owners, product_fn in [(solar_sold, solar_product), (hp_sold, hp_product),
+                               (wallbox_sold, wallbox_product)]:
+        for ck in sorted(owners):
+            pk = product_fn(ck)
+            device_sales.append((ck, pk, rd_seasonal_sales(sales_start, sales_end, pk, bias=0.85)))
+
+    first_device = {}
+    for ck, _, d in device_sales:
+        first_device[ck] = min(d, first_device.get(ck, d))
+
+    join_date = {}
+    for ck in all_customers:
+        jd = rd_with_trend(sales_start, sales_end)
+        if ck in first_device and first_device[ck] < jd:
+            jd = max(sales_start, first_device[ck] - timedelta(days=random.randint(0, 60)))
+        join_date[ck] = jd
+
+    # Electricity: every customer has exactly one supply contract (amount = first-year value)
+    for ck in all_customers:
+        pk = random.choice(elec)
+        u = max(int(random.gauss(3500, 1000)), 1500) * sizing_of(ck)['units_mult']
+        add_contract(ck, pk, join_date[ck], opex_amount(ck, pk), u)
+
+    # Gas: heating customers without a heat pump, plus heat pump buyers who switched from gas
+    for ck in sorted(gas_customers | gas_switchers):
+        pk = random.choice(gas)
+        u = random.randint(10000, 25000) * sizing_of(ck)['units_mult']
+        add_contract(ck, pk, join_date[ck], opex_amount(ck, pk), u)
+
+    # Devices sold by EPOWER: one-off CAPEX amount, each device at most once per customer
+    for ck, pk, d in device_sales:
+        add_contract(ck, pk, d, capex_amount(ck, pk), sizing_of(ck)['units_mult'])
+
+    # Customer-owned devices: registered with EPOWER when the customer joined, no sale
+    for owners, product_fn in [(solar_owned, solar_product), (hp_owned, hp_product),
+                               (wallbox_owned, wallbox_product)]:
+        for ck in sorted(owners):
+            owned_devices.append((ck, product_fn(ck), join_date[ck]))
+
+    # Smart Meter (free) for 30% of customers; Home Energy Manager mostly for device owners
+    device_owners = solar_owners | hp_owners
+    for ck in all_customers:
+        if random.random() < 0.30:
+            add_contract(ck, 11, rd_with_trend(join_date[ck], sales_end), 0, 1)
+        if random.random() < (0.40 if ck in device_owners else 0.02):
+            d = rd_with_trend(join_date[ck], sales_end)
+            add_contract(ck, 12, d, capex_amount(ck, 12), sizing_of(ck)['units_mult'])
+
+    # EV charging tariff: most wallbox owners, plus a few EV drivers who charge elsewhere
+    for ck in all_customers:
+        if random.random() < (0.60 if ck in wallbox_owners else 0.01):
+            d = rd_with_trend(join_date[ck], sales_end)
+            u = random.randint(2000, 3500) * sizing_of(ck)['units_mult']
+            add_contract(ck, 15, d, opex_amount(ck, 15), u)
+
+    contracts.sort(key=lambda c: (c['DATE'], c['SALE_ID']))
+    for i, con in enumerate(contracts, start=1):
+        con['SALE_ID'] = i
 
     sdf = pd.DataFrame(contracts)
     session.sql("TRUNCATE TABLE EPOWER_DEMO.EPOWER_GOLD.SALES_FACT").collect()
@@ -353,29 +327,33 @@ def populate_fact_tables(session):
     results.append(f"sales_fact: {len(sdf):,} rows")
 
     # =========================================================================
-    # 2. CUSTOMER_PRODUCTS (derived from sales)
+    # 2. CUSTOMER_PRODUCTS (EPOWER sales + customer-owned devices)
     # =========================================================================
     pi = product_df.set_index('PRODUCT_KEY')
     cpl = []
     cpid = 1
     cpm = {}
 
+    def add_ownership(ck, pk, acq_date, channel):
+        nonlocal cpid
+        if pk in cpm.setdefault(ck, set()):
+            return
+        cpm[ck].add(pk)
+        pinfo = pi.loc[pk]
+        cpl.append({
+            'CUSTOMER_PRODUCT_ID': cpid, 'CUSTOMER_KEY': ck, 'PRODUCT_KEY': pk,
+            'CATEGORY_KEY': int(pinfo['CATEGORY_KEY']),
+            'CATEGORY_NAME': pinfo['CATEGORY_NAME'],
+            'ACQUISITION_DATE': acq_date,
+            'STATUS': random.choices(['Active', 'Inactive'], weights=[0.95, 0.05])[0],
+            'ACQUISITION_CHANNEL': channel
+        })
+        cpid += 1
+
     for _, r in sdf.iterrows():
-        ck = int(r['CUSTOMER_KEY'])
-        pk = int(r['PRODUCT_KEY'])
-        if ck not in cpm:
-            cpm[ck] = set()
-        if pk not in cpm[ck]:
-            cpm[ck].add(pk)
-            pinfo = pi.loc[pk]
-            cpl.append({
-                'CUSTOMER_PRODUCT_ID': cpid, 'CUSTOMER_KEY': ck, 'PRODUCT_KEY': pk,
-                'CATEGORY_KEY': int(pinfo['CATEGORY_KEY']),
-                'CATEGORY_NAME': pinfo['CATEGORY_NAME'],
-                'ACQUISITION_DATE': r['DATE'],
-                'STATUS': random.choices(['Active', 'Inactive'], weights=[0.95, 0.05])[0]
-            })
-            cpid += 1
+        add_ownership(int(r['CUSTOMER_KEY']), int(r['PRODUCT_KEY']), r['DATE'], 'EPOWER')
+    for ck, pk, d in owned_devices:
+        add_ownership(ck, pk, ds(d), 'Customer-owned')
 
     cpdf = pd.DataFrame(cpl)
     session.sql("TRUNCATE TABLE EPOWER_DEMO.EPOWER_GOLD.CUSTOMER_PRODUCTS").collect()
@@ -385,23 +363,34 @@ def populate_fact_tables(session):
     hps = set(cpdf[cpdf['CATEGORY_NAME'] == 'Heat Pumps']['CUSTOMER_KEY'].unique())
     ss = set(cpdf[cpdf['CATEGORY_NAME'] == 'Solar & Storage']['CUSTOMER_KEY'].unique())
     evs = set(cpdf[cpdf['CATEGORY_NAME'] == 'E-Mobility']['CUSTOMER_KEY'].unique())
+    batteries = set(cpdf[cpdf['PRODUCT_KEY'] == 8]['CUSTOMER_KEY'].unique())
+    wallbox_keys = set(cpdf[cpdf['PRODUCT_KEY'].isin(wallbox)]['CUSTOMER_KEY'].unique())
+    # Heat pump in operation since (sale date, or join date for customer-owned heat pumps)
+    hp_since = (cpdf[cpdf['CATEGORY_NAME'] == 'Heat Pumps']
+                .groupby('CUSTOMER_KEY')['ACQUISITION_DATE'].min().to_dict())
 
     # =========================================================================
-    # 3. BILLING_HISTORY (~530,000 monthly records)
+    # 3. BILLING_HISTORY (all customers, from the month they joined)
     # =========================================================================
     bill = []
     bid = 1
 
-    for ck in range(1, min(NUM_CUSTOMERS + 1, 10001)):
-        try:
-            cu = cl.loc[ck]
-        except KeyError:
-            continue
+    gas_billed = gas_customers | gas_switchers
+    # Most customers were already supplied before the billing window; their contract
+    # date in SALES_FACT is the latest contract start. Newer customers are billed from joining.
+    long_standing = set(ck for ck in all_customers if random.random() < 0.65)
+    # Heat pump electricity follows the heating season (plus hot water all year)
+    hp_season = {1: 1.7, 2: 1.6, 3: 1.3, 4: 0.9, 5: 0.6, 6: 0.45, 7: 0.4, 8: 0.4,
+                 9: 0.55, 10: 0.9, 11: 1.4, 12: 1.8}
 
-        housing = cu['HOUSING_TYPE']
-        ctype = cu['CUSTOMER_TYPE']
+    def payment_status():
+        return random.choices(['Bezahlt', 'Offen', 'Ueberfaellig'], weights=[0.88, 0.08, 0.04])[0]
 
-        # Base consumption depends on segment
+    for ck in all_customers:
+        housing = housing_of[ck]
+        ctype = type_of[ck]
+
+        # Base consumption depends on segment (household / business electricity, gas heating)
         if ctype == 'Gewerbekunde':
             be = {'Einfamilienhaus': 25000, 'Reihenhaus': 20000, 'Wohnung': 15000,
                   'Mehrfamilienhaus': 18000, 'Gewerbeimmobilie': 45000}.get(housing, 30000)
@@ -421,54 +410,54 @@ def populate_fact_tables(session):
         hhp = ck in hps
         hsl = ck in ss
         hev = ck in evs
-        im = hhp and (hash(f"migrate_{ck}") % 100 < 5)
 
-        if hhp and not im:
-            hyr = billing_start_year + (hash(f"hp_year_{ck}") % 2)
-        elif im:
-            hyr = billing_end_year_adj - (hash(f"hp_mig_{ck}") % 2)
-        else:
-            hyr = None
-
-        if hhp:
-            be += 3500 + (hash(f"hp_kwh_{ck}") % 2000)
         if hev:
-            be += 2000 + (hash(f"ev_kwh_{ck}") % 1500)
+            be += random.randint(2000, 3500)
         if hsl:
-            be = int(be * (0.5 + (hash(f"solar_{ck}") % 20) / 100.0))
+            # Solar self-consumption lowers the electricity bought from EPOWER
+            be = int(be * random.uniform(0.50, 0.70))
+
+        # Heat pump: separate meter and heat pump tariff (§ 14a EnWG), larger systems for business
+        hp_kwh = 0
+        hp_start = None
+        if hhp:
+            hp_kwh = random.randint(3500, 5500) * sizing_of(ck)['capex_mult']
+            if hsl:
+                hp_kwh = int(hp_kwh * 0.85)
+            hs = date.fromisoformat(str(hp_since[ck])[:10])
+            hp_start = date(hs.year, hs.month, 1)
+
+        if ck in long_standing:
+            first_month = date(billing_start_year, 1, 1)
+        else:
+            first_month = date(join_date[ck].year, join_date[ck].month, 1)
 
         for yr in range(billing_start_year, billing_end_year_adj + 1):
             for mo in range(1, 13):
                 if yr == billing_end_year_adj and mo > billing_end_month:
                     continue
+                month_start = date(yr, mo, 1)
+                if month_start < first_month:
+                    continue
 
-                if hhp and not im:
-                    ug = False
-                elif im:
-                    ug = (yr < hyr) or (yr == hyr and mo <= 6)
-                else:
-                    ug = True
+                hp_on = hhp and month_start >= hp_start
+                ug = ck in gas_billed and not hp_on
 
                 se = {1: 1.3, 2: 1.3, 3: 1.1, 11: 1.2, 12: 1.4, 6: 0.75, 7: 0.7, 8: 0.7}.get(mo, 1.0)
                 sg = {1: 1.8, 2: 1.7, 3: 1.4, 4: 0.8, 5: 0.4, 6: 0.2, 7: 0.15, 8: 0.15, 9: 0.3, 10: 0.7, 11: 1.3, 12: 1.6}.get(mo, 1.0)
 
-                if hhp and not ug:
-                    ke = int(be / 12 * se * random.uniform(0.85, 1.15))
-                else:
-                    eb = be - (random.randint(3500, 5500) if hhp else 0)
-                    ke = int(max(eb, 2000) / 12 * se * random.uniform(0.85, 1.15))
-                kg = int(bg / 12 * sg * random.uniform(0.80, 1.20))
-
+                ke = int(max(be, 1200) / 12 * se * random.uniform(0.85, 1.15))
                 bill.append({
                     'BILLING_ID': bid, 'CUSTOMER_KEY': ck,
                     'BILLING_DATE': f"{yr}-{mo:02d}-15",
                     'BILLING_TYPE': 'Electricity',
                     'CONSUMPTION_KWH': ke,
                     'AMOUNT': round(ke * random.uniform(0.30, 0.40) + 12.50, 2),
-                    'PAYMENT_STATUS': random.choices(['Bezahlt', 'Offen', 'Ueberfaellig'], weights=[0.88, 0.08, 0.04])[0]
+                    'PAYMENT_STATUS': payment_status()
                 })
                 bid += 1
 
+                kg = int(bg / 12 * sg * random.uniform(0.80, 1.20))
                 if ug and kg > 50:
                     bill.append({
                         'BILLING_ID': bid, 'CUSTOMER_KEY': ck,
@@ -476,7 +465,19 @@ def populate_fact_tables(session):
                         'BILLING_TYPE': 'Gas',
                         'CONSUMPTION_KWH': kg,
                         'AMOUNT': round(kg * random.uniform(0.09, 0.13) + 8.90, 2),
-                        'PAYMENT_STATUS': random.choices(['Bezahlt', 'Offen', 'Ueberfaellig'], weights=[0.88, 0.08, 0.04])[0]
+                        'PAYMENT_STATUS': payment_status()
+                    })
+                    bid += 1
+
+                if hp_on:
+                    kh = int(hp_kwh / 12 * hp_season[mo] * random.uniform(0.85, 1.15))
+                    bill.append({
+                        'BILLING_ID': bid, 'CUSTOMER_KEY': ck,
+                        'BILLING_DATE': f"{yr}-{mo:02d}-15",
+                        'BILLING_TYPE': 'Heat Pump Electricity',
+                        'CONSUMPTION_KWH': kh,
+                        'AMOUNT': round(kh * random.uniform(0.20, 0.26) + 10.00, 2),
+                        'PAYMENT_STATUS': payment_status()
                     })
                     bid += 1
 
@@ -517,6 +518,10 @@ def populate_fact_tables(session):
     svc_end = today - timedelta(days=1)
     svl = []
 
+    topic_owners = {'Waermepumpe': sorted(hps), 'Solar': sorted(ss),
+                    'Speicher': sorted(batteries), 'Wallbox': sorted(wallbox_keys)}
+    device_owner_set = {t: set(v) for t, v in topic_owners.items()}
+
     for lid in range(1, NUM_SERVICE_LOGS + 1):
         # Seasonal: more tickets in winter (HP issues) and summer (solar issues)
         ld = rd(svc_start, svc_end)
@@ -543,6 +548,11 @@ def populate_fact_tables(session):
             adj_weights[sol_idx] *= 1.5
 
         topic = random.choices(topics, weights=adj_weights)[0]
+        # Device tickets come from customers who own that device
+        device_owner_pool = topic_owners.get(topic)
+        if device_owner_pool and ck not in device_owner_set[topic]:
+            ck = random.choice(device_owner_pool)
+            region = region_of.get(ck, REGION_WEST)
         cat = dict(ticket_types)[topic]
         desc = random.choice(desc_map[topic])
 
@@ -717,7 +727,7 @@ def populate_fact_tables(session):
         pb = 100.0 if st == 'Closed Won' else (0.0 if st == 'Closed Lost' else random.uniform(10, 80))
         opl.append({
             'OPPORTUNITY_ID': f"OPP{i:08d}",
-            'SALE_ID': i if st == 'Closed Won' and i <= NUM_CONTRACTS else None,
+            'SALE_ID': i if st == 'Closed Won' and i <= len(sdf) else None,
             'ACCOUNT_ID': f"ACC{random.randint(1, NUM_CUSTOMERS):06d}",
             'OPPORTUNITY_NAME': f"Opportunity {i}", 'STAGE_NAME': st,
             'AMOUNT': round(random.uniform(500, 50000), 2),

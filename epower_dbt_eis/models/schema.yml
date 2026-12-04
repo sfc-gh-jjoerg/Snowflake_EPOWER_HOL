@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  # --- Master data ---------------------------------------------------------
+  - name: eis_sites
+    description: EIS customer sites (energy centres, district heating networks). 5 hero sites + 115 generated sites across Germany.
+    columns:
+      - name: site_id
+        tests: [unique, not_null]
+
+  - name: eis_assets
+    description: 'EIS asset register: generation and storage units per site (CHP, heat pumps, boilers, thermal storage).'
+    columns:
+      - name: asset_id
+        tests: [unique, not_null]
+      - name: site_id
+        tests:
+          - not_null
+          - relationships: {to: ref('eis_sites'), field: site_id}
+
+  - name: eis_contracts
+    description: EIS customer contracts with availability/efficiency guarantees, penalties and EIS Flex margin share.
+    columns:
+      - name: contract_id
+        tests: [unique, not_null]
+      - name: site_id
+        tests: [unique, not_null]
+
+  # --- Operations (rolling 60 days, rebuilt daily) --------------------------
+  - name: eis_fault_events
+    description: Unplanned asset outages with fault codes (as reported by plant control / SCADA). Planted story events + random background faults.
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+
+  - name: eis_site_dispatch_hourly
+    description: 'Hourly site operation: heat demand, day-ahead price, heat-led vs. EIS Flex heat pump schedule, storage, electricity cost and flex margin.'
+
+  - name: eis_asset_telemetry
+    description: 'Hourly OT telemetry per asset: status, heat/electricity output, efficiency, storage SOC, fault codes.'
+
+  - name: eis_work_orders
+    description: Maintenance work orders (preventive and corrective) from the field service system.
+    columns:
+      - name: wo_id
+        tests: [unique, not_null]
+
+  # --- Business views ------------------------------------------------------
+  - name: v_eis_asset_daily
+    description: 'Daily KPIs per asset: running and fault hours, heat/electricity output, gas use, efficiency, alarms.'
+
+  - name: v_eis_asset_health
+    description: 'Asset health (rolling 30 days): availability, efficiency trend, faults, open work orders, health score.'
+    columns:
+      - name: asset_id
+        tests: [unique, not_null]
+
+  - name: v_eis_guarantee_status
+    description: 'Contract guarantee status (rolling 30 days as quarterly leading indicator): availability/efficiency gap and EUR penalty exposure.'
+    columns:
+      - name: contract_id
+        tests: [unique, not_null]
+
+  - name: v_eis_flex_margin
+    description: 'Daily EIS Flex margin per site: heat pump electricity cost normal vs. EIS Flex; realised (Flex sites) and missed (baseline sites); EIS/customer split.'
+
+  - name: v_eis_dispatch_plan
+    description: Hourly EIS Flex heat pump schedule per Flex site for the plan day (tomorrow if prices are published, else latest available day).
+
+  - name: eis_operations_semantic_view
+    description: 'EIS Operations semantic view: sites, assets, asset health, contract guarantees, EIS Flex margin and heat pump schedule.'
+
+seeds:
+  - name: eis_parameters
+    description: Technical parameters used by all calculations (heat pump COP, CHP electrical/thermal efficiency, boiler efficiency).
