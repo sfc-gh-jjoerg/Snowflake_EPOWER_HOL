@@ -12,14 +12,15 @@
 --   4. Drop Postgres instance (Module 3)
 --   5. Drop network policy and rule (Module 3)
 --   6. Drop integrations
---   7. Drop database (includes all schemas, tables, views, etc.)
---   8. Drop SNOWFLAKE_APPS objects (Module 2 artifacts)
---   9. Drop warehouse
---  10. Drop role
+--   7. Drop database (includes all schemas, tables, views, tasks, dbt projects, agents)
+--   8. Drop warehouse
+--   9. Drop role
+--
+-- Not touched: your Snowsight workspaces (e.g. EPOWER) and published CoWork artifacts.
 -- ========================================================================
 
 USE ROLE ACCOUNTADMIN;
-USE WAREHOUSE EPOWER_COMPUTE;
+-- No USE WAREHOUSE: every statement below is DDL, and EPOWER_COMPUTE may already be gone on a re-run
 
 -- ========================================================================
 -- STEP 1: REMOVE AGENTS FROM SNOWFLAKE INTELLIGENCE
@@ -92,11 +93,16 @@ DROP POSTGRES INSTANCE IF EXISTS MY_EPOWER_PORTAL;
 -- ========================================================================
 -- STEP 5: DROP NETWORK POLICY AND RULE (Module 3)
 -- Now safe — policy is no longer attached to any entity.
--- Note: USE DATABASE required because BEGIN...END resets session context.
+-- The rule was created in the EPOWER_DEMO context; the block keeps the
+-- script running if the database is already gone (the rule went with it).
 -- ========================================================================
-USE DATABASE EPOWER_DEMO;
 DROP NETWORK POLICY IF EXISTS EPOWER_PG_POLICY;
-DROP NETWORK RULE IF EXISTS EPOWER_PG_INGRESS;
+BEGIN
+    USE DATABASE EPOWER_DEMO;
+    DROP NETWORK RULE IF EXISTS EPOWER_PG_INGRESS;
+EXCEPTION
+    WHEN OTHER THEN NULL;  -- EPOWER_DEMO does not exist
+END;
 
 -- ========================================================================
 -- STEP 6: DROP INTEGRATIONS
