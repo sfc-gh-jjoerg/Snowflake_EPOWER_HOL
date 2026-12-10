@@ -30,12 +30,25 @@ WITH telemetry AS (
     GROUP BY 1, 2, 3, 4, 5, 6, 7
 ),
 
+-- Day-ahead prices are 15-min intervals -> one hourly average per hour, so the join keeps one row per customer and hour.
+-- Daily dispatch plan, same rule as GENERATE_DAILY_TELEMETRY: charge in the 5 cheapest hours, discharge in the 5 most expensive
+hourly_prices AS (
+    SELECT
+        hour,
+        AVG(price_eur_mwh) AS price_eur_mwh,
+        ROUND(AVG(price_eur_mwh) / 1000, 4) AS price_eur_kwh
+    FROM {{ ref('mart_day_ahead_prices') }}
+    GROUP BY 1
+),
+
 prices AS (
     SELECT
         hour,
         price_eur_mwh,
-        price_eur_kwh
-    FROM {{ ref('mart_day_ahead_prices') }}
+        price_eur_kwh,
+        RANK() OVER (PARTITION BY hour::DATE ORDER BY price_eur_mwh ASC) AS price_rank_asc,
+        RANK() OVER (PARTITION BY hour::DATE ORDER BY price_eur_mwh DESC) AS price_rank_desc
+    FROM hourly_prices
 ),
 
 price_bands AS (
@@ -73,8 +86,8 @@ joined AS (
         CASE
             WHEN p.price_eur_mwh IS NULL THEN 'SELF_CONSUME'
             WHEN p.price_eur_mwh < 0 THEN 'MAX_CHARGE'
-            WHEN p.price_eur_mwh < pb.p25 THEN 'CHARGE'
-            WHEN p.price_eur_mwh > pb.p75 THEN 'DISCHARGE'
+            WHEN p.price_rank_asc <= 5 THEN 'CHARGE'
+            WHEN p.price_rank_desc <= 5 THEN 'DISCHARGE'
             ELSE 'SELF_CONSUME'
         END AS battery_action,
         ROUND(t.total_import_kwh * COALESCE(p.price_eur_kwh, 0), 4) AS import_cost_eur,

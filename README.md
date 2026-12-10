@@ -783,12 +783,16 @@ The VPP strategy: charge when prices are negative/low, discharge when prices are
 
 EPOWER's VPP uses a **price-reactive battery strategy** that correlates battery charge/discharge cycles with real day-ahead electricity prices from the German DE-LU bidding zone. The core idea: buy electricity when it's cheap (or even negatively priced), store it, and sell it back to the grid when prices are high.
 
-| Price Zone | Threshold | Battery Action | Grid Flow | SOC Target |
-|-----------|-----------|---------------|-----------|------------|
-| **Negative** | < €0/MWh | Max Charge | Import +3.5 to +5 kW | 85–95% |
-| **Low** | < P25 (~€88/MWh) | Charge | Import +2 to +4.5 kW | 70–92% |
-| **Medium** | P25–P75 | Self-Consume | Small ±1.5 kW | 40–70% |
-| **High** | > P75 (~€144/MWh) | Discharge | Export -2 to -5 kW | 12–35% |
+Every day the fleet follows one dispatch plan based on that day's prices. The battery charge level (SOC) carries over from hour to hour and stays between 10 % and 95 % (Python UDTF `EPOWER_OPS.VPP_SOC_PATH`).
+
+| Hours of the day | Battery Action | Grid Flow | SOC change per hour |
+|-----------|---------------|-----------|------------|
+| **Negative price** | Max Charge | Import +3.5 to +5 kW | +15 pts |
+| **5 cheapest hours** | Charge | Import +2 to +4.5 kW | +12 pts |
+| **5 most expensive hours** | Discharge | Export 3 to 5 kW | -12 pts |
+| **All other hours** | Self-Consume | Small ±1.5 kW | +3 pts at midday (solar), -1.5 pts otherwise |
+
+`price_zone` in `mart_vpp_price_optimization` still classifies each hour against the overall P25/P75 (LOW / MEDIUM / HIGH); `battery_action` follows the daily plan above.
 
 **Revenue Model:** The arbitrage margin (buying cheap, selling expensive) is split **70% customer / 30% EPOWER**, following industry-standard VPP aggregator economics. The `mart_vpp_price_optimization` dbt model calculates per-device, per-hour margins including import costs, export revenue, and the customer/EPOWER split.
 

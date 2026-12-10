@@ -14,7 +14,7 @@ A focused Streamlit app demonstrating how to embed the **Cortex Agent REST API**
 
 ## Agent: EPOWER_OPS_AGENT
 
-The app connects to the Operations Agent which has 4 tools:
+The app connects to the Operations Agent which has 5 tools:
 
 | Tool | Description |
 |------|-------------|
@@ -22,6 +22,7 @@ The app connects to the Operations Agent which has 4 tools:
 | `market_prices_analyst` | Day-ahead electricity prices (EPEX DE-LU) |
 | `energy_docs_search` | Energy policies, regulations, subsidies |
 | `data_to_chart` | Automatic chart generation |
+| `code_execution` | Python sandbox; lets CoWork build HTML, PDF, Word and PowerPoint reports |
 
 ## Prerequisites
 

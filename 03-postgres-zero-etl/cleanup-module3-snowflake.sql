@@ -89,7 +89,9 @@ tools:
   - tool_spec: {type: cortex_search, name: service_docs_search, description: "Service handbook"}
   - tool_spec: {type: cortex_search, name: service_logs_search, description: "Historical tickets"}
   - tool_spec: {type: data_to_chart, name: data_to_chart, description: "Generate visualizations"}
+  - tool_spec: {type: code_execution, name: code_execution, description: "Runs Python in a sandbox to build HTML, PDF, Word and PowerPoint reports from query results"}
 tool_resources:
+  code_execution: {}
   energy_sales_analyst: {semantic_view: "EPOWER_DEMO.EPOWER_GOLD.ENERGY_SALES_SEMANTIC_VIEW", execution_environment: {type: warehouse, warehouse: EPOWER_COMPUTE}}
   billing_analyst: {semantic_view: "EPOWER_DEMO.EPOWER_GOLD.BILLING_SEMANTIC_VIEW", execution_environment: {type: warehouse, warehouse: EPOWER_COMPUTE}}
   customer_energy_analyst: {semantic_view: "EPOWER_DEMO.EPOWER_GOLD.CUSTOMER_ENERGY_SEMANTIC_VIEW", execution_environment: {type: warehouse, warehouse: EPOWER_COMPUTE}}

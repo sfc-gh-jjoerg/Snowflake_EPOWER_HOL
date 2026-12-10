@@ -59,7 +59,7 @@ models:
       - name: price_zone
         description: "Price classification: NEGATIVE, LOW, MEDIUM, HIGH, NO_PRICE_DATA"
       - name: battery_action
-        description: "Strategy action: MAX_CHARGE, CHARGE, DISCHARGE, SELF_CONSUME"
+        description: "Daily dispatch plan: MAX_CHARGE (negative price), CHARGE (5 cheapest hours of the day), DISCHARGE (5 most expensive hours), SELF_CONSUME"
       - name: price_eur_mwh
         description: Day-ahead price in EUR/MWh
       - name: price_eur_kwh

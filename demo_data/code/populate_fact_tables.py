@@ -291,9 +291,9 @@ def populate_fact_tables(session):
         u = random.randint(10000, 25000) * sizing_of(ck)['units_mult']
         add_contract(ck, pk, join_date[ck], opex_amount(ck, pk), u)
 
-    # Devices sold by EPOWER: one-off CAPEX amount, each device at most once per customer
+    # Devices sold by EPOWER: one-off CAPEX amount, each device at most once per customer (1 unit; size is in the price)
     for ck, pk, d in device_sales:
-        add_contract(ck, pk, d, capex_amount(ck, pk), sizing_of(ck)['units_mult'])
+        add_contract(ck, pk, d, capex_amount(ck, pk), 1)
 
     # Customer-owned devices: registered with EPOWER when the customer joined, no sale
     for owners, product_fn in [(solar_owned, solar_product), (hp_owned, hp_product),
@@ -308,7 +308,7 @@ def populate_fact_tables(session):
             add_contract(ck, 11, rd_with_trend(join_date[ck], sales_end), 0, 1)
         if random.random() < (0.40 if ck in device_owners else 0.02):
             d = rd_with_trend(join_date[ck], sales_end)
-            add_contract(ck, 12, d, capex_amount(ck, 12), sizing_of(ck)['units_mult'])
+            add_contract(ck, 12, d, capex_amount(ck, 12), 1)
 
     # EV charging tariff: most wallbox owners, plus a few EV drivers who charge elsewhere
     for ck in all_customers:
